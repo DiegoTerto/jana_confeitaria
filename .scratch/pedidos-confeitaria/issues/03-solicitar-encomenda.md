@@ -6,7 +6,11 @@
 - 01: Configurar a operação da confeitaria.
 - 02: Gerenciar e buscar produtos no catálogo.
 
-**Status:** resolved
+**Status:** ready-for-human
+
+**Resolution:** resolved
+
+**Validation:** pending isolated Supabase configuration
 
 - [ ] O cliente pode solicitar e validar um código de acesso enviado ao número informado por meio da integração com WhatsApp Business.
 - [x] O cliente consegue adicionar vários produtos ao pedido e escolher uma quantidade para cada produto.

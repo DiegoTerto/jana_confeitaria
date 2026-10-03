@@ -39,10 +39,10 @@ export function amountCents(value: unknown): bigint | null {
 export function paymentConfigured() {
   return Boolean(
     process.env.MERCADO_PAGO_ACCESS_TOKEN &&
-    process.env.MERCADO_PAGO_SELLER_ID &&
-    process.env.MERCADO_PAGO_WEBHOOK_SECRET &&
-    process.env.APP_URL &&
-    process.env.SUPABASE_SERVICE_ROLE_KEY,
+      process.env.MERCADO_PAGO_SELLER_ID &&
+      process.env.MERCADO_PAGO_WEBHOOK_SECRET &&
+      process.env.APP_URL &&
+      process.env.SUPABASE_SERVICE_ROLE_KEY,
   );
 }
 function apiBase() {

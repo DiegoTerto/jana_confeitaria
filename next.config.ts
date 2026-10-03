@@ -1,1 +1,4 @@
-export default { poweredByHeader: false, experimental: { serverActions: { bodySizeLimit: '6mb' } } };
+export default {
+  poweredByHeader: false,
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
+};

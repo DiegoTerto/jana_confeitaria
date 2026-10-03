@@ -4,7 +4,11 @@
 
 **Blocked by:** 03: Enviar uma solicitação de encomenda.
 
-**Status:** resolved
+**Status:** ready-for-human
+
+**Resolution:** resolved
+
+**Validation:** pending isolated Supabase configuration
 
 - [x] A administradora autenticada consegue consultar as solicitações em análise e abrir seus detalhes.
 - [x] Durante a análise, a administradora consegue alterar os produtos, quantidades, modalidade de recebimento, endereço de entrega e valor final do pedido.
