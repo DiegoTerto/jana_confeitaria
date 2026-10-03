@@ -26,4 +26,4 @@ Implementado o escopo autorizado: carrinho responsivo de múltiplos itens, calen
 
 WhatsApp foi explicitamente excluído pela pessoa responsável em 2026-10-02. O item de código de acesso fica desmarcado; novos clientes veem acesso indisponível e preservam o carrinho no navegador. As fixtures de teste provisionam sessões Supabase reais, sem rota de autenticação de teste na aplicação.
 
-Verificação: tracer bullet navegador falhou pela ausência do link de retorno e passou após implementação; TypeScript e build passaram; suíte navegador: 4 passaram e 5 ignorados explicitamente por falta de Supabase isolado. A jornada real de solicitação/persistência não foi executada nesta sessão.
+Verificação: tracer bullet navegador falhou pela ausência do link de retorno e passou após implementação; TypeScript e build passaram; suíte navegador: 4 passaram e 6 ignorados explicitamente por falta de Supabase isolado. A jornada real de solicitação/persistência não foi executada nesta sessão.
