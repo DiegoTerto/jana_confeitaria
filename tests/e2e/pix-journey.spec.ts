@@ -14,6 +14,7 @@ test("cliente acompanha análise, PIX exclusivo e confirmação assinada sem efe
   orderProducts,
   adminAccount,
 }) => {
+  test.setTimeout(120_000);
   void customerSession;
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");

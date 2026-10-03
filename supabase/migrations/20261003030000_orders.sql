@@ -31,12 +31,32 @@ alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 create policy "owner or admin read orders" on public.orders for select to authenticated using(user_id = auth.uid() or public.is_admin());
 create policy "owner or admin read order items" on public.order_items for select to authenticated using(exists(select 1 from public.orders o where o.id = order_id and (o.user_id = auth.uid() or public.is_admin())));
+-- Internal snapshot boundary: caller RPCs authorize before invoking it.
+create function public.snapshot_order_items(p_items jsonb)
+returns jsonb language plpgsql security invoker set search_path = '' as $$
+declare
+ v_item jsonb; v_product public.products%rowtype; v_quantity integer;
+ v_snapshot jsonb := '[]'::jsonb;
+begin
+ if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) not between 1 and 100 then raise exception 'Selecione produtos'; end if;
+ if (select count(distinct (item->>'product_id')::uuid) from jsonb_array_elements(p_items) item) <> jsonb_array_length(p_items) then raise exception 'Produtos duplicados'; end if;
+ for v_item in select item from jsonb_array_elements(p_items) item order by (item->>'product_id')::uuid loop
+  if not coalesce(v_item->>'quantity','') ~ '^[0-9]{1,3}$' then raise exception 'Quantidade inválida'; end if;
+  v_quantity := (v_item->>'quantity')::integer;
+  if v_quantity not between 1 and 999 then raise exception 'Quantidade inválida'; end if;
+  select * into v_product from public.products where id = (v_item->>'product_id')::uuid for share;
+  if not found then raise exception 'Produto indisponível'; end if;
+  v_snapshot := v_snapshot || jsonb_build_array(jsonb_build_object('product_id',v_product.id,'product_name',v_product.name,'unit_price_cents',v_product.price_cents,'quantity',v_quantity));
+ end loop;
+ return v_snapshot;
+end $$;
+revoke all on function public.snapshot_order_items(jsonb) from public,anon,authenticated,service_role;
 -- No direct INSERT/UPDATE policies: all mutations pass authorized transactional RPCs.
 create function public.create_order(p_request_id uuid,p_items jsonb,p_fulfillment text,p_address text,p_desired_date date)
 returns uuid language plpgsql security definer set search_path = '' as $$
 declare
  v_user uuid := auth.uid(); v_phone text; v_existing uuid; v_id uuid;
- v_item jsonb; v_product public.products%rowtype; v_quantity integer;
+ v_snapshots jsonb;
  v_subtotal bigint := 0; v_fee integer; v_address text;
  v_today date := (current_timestamp at time zone 'America/Sao_Paulo')::date;
 begin
@@ -54,26 +74,16 @@ begin
  if p_desired_date is null or p_desired_date < v_today + 2 then raise exception 'Data indisponível'; end if;
  perform 1 from public.opening_hours where weekday = extract(dow from p_desired_date) and is_open for share;
  if not found then raise exception 'Data indisponível'; end if;
- if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) not between 1 and 100 then raise exception 'Selecione produtos'; end if;
- if (select count(distinct (item->>'product_id')::uuid) from jsonb_array_elements(p_items) item) <> jsonb_array_length(p_items) then raise exception 'Produtos duplicados'; end if;
+ v_snapshots := public.snapshot_order_items(p_items);
+ select sum(item.unit_price_cents::bigint * item.quantity) into v_subtotal
+  from jsonb_to_recordset(v_snapshots) as item(unit_price_cents integer,quantity integer);
+ if v_subtotal + v_fee > 2147483647 then raise exception 'Valor excede o limite da solicitação'; end if;
  v_id := gen_random_uuid();
- -- Lock catalog rows in a deterministic order for a consistent price snapshot.
- for v_item in select item from jsonb_array_elements(p_items) item order by (item->>'product_id')::uuid loop
-  if not coalesce(v_item->>'quantity','') ~ '^[0-9]{1,3}$' then raise exception 'Quantidade inválida'; end if;
-  v_quantity := (v_item->>'quantity')::integer;
-  if v_quantity not between 1 and 999 then raise exception 'Quantidade inválida'; end if;
-  select * into v_product from public.products where id = (v_item->>'product_id')::uuid for share;
-  if not found then raise exception 'Produto indisponível'; end if;
-  v_subtotal := v_subtotal + v_product.price_cents::bigint * v_quantity;
-  if v_subtotal + v_fee > 2147483647 then raise exception 'Valor excede o limite da solicitação'; end if;
- end loop;
  insert into public.orders(id,user_id,customer_phone,request_id,fulfillment,address,desired_date,subtotal_cents,delivery_fee_cents,estimated_total_cents)
  values(v_id,v_user,v_phone,p_request_id,p_fulfillment,v_address,p_desired_date,v_subtotal::integer,v_fee,(v_subtotal+v_fee)::integer);
- for v_item in select item from jsonb_array_elements(p_items) item loop
-  select * into v_product from public.products where id = (v_item->>'product_id')::uuid;
-  insert into public.order_items(order_id,product_id,product_name,unit_price_cents,quantity)
-  values(v_id,v_product.id,v_product.name,v_product.price_cents,(v_item->>'quantity')::integer);
- end loop;
+ insert into public.order_items(order_id,product_id,product_name,unit_price_cents,quantity)
+ select v_id,item.product_id,item.product_name,item.unit_price_cents,item.quantity
+ from jsonb_to_recordset(v_snapshots) as item(product_id uuid,product_name text,unit_price_cents integer,quantity integer);
  return v_id;
 end $$;
 revoke all on function public.create_order(uuid,jsonb,text,text,date) from public,anon;

@@ -4,7 +4,11 @@
 
 **Blocked by:** 01: Configurar a operação da confeitaria.
 
-**Status:** resolved
+**Status:** ready-for-human
+
+**Resolution:** resolved
+
+**Validation:** pending isolated Supabase configuration
 
 - [x] A administradora autenticada consegue cadastrar e editar o nome, a descrição, o preço e a foto de cada produto.
 - [x] Clientes conseguem consultar o catálogo em computador e celular, com nome, descrição, preço e foto quando houver.

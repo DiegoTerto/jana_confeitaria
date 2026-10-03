@@ -4,7 +4,11 @@
 
 **Blocked by:** 04: Analisar e decidir pedidos.
 
-**Status:** resolved
+**Status:** ready-for-human
+
+**Resolution:** resolved
+
+**Validation:** pending isolated Supabase configuration
 
 - [x] A administradora consegue gerar, para um pedido aprovado, um checkout do Mercado Pago que aceite PIX e cobre o valor final aprovado.
 - [x] O link e a referência do pagamento ficam associados ao pedido; a área “Meus pedidos” permite ao cliente abrir o link enquanto o pagamento estiver pendente.

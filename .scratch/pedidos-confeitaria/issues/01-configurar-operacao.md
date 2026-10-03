@@ -4,7 +4,11 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** resolved
+**Status:** ready-for-human
+
+**Resolution:** resolved
+
+**Validation:** pending isolated Supabase configuration
 
 - [x] A administradora autenticada consegue configurar a taxa de entrega; o valor inicial é R$ 15,00 e só se aplica a pedidos para entrega.
 - [x] A administradora consegue abrir ou fechar cada dia da semana e definir a janela de atendimento de cada dia; inicialmente, segunda-feira está fechada e os demais dias atendem das 08:00 às 18:00.

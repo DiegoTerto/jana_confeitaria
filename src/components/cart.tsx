@@ -1,29 +1,297 @@
-'use client';
-import { useActionState, useState } from 'react';
-import Link from 'next/link';
-import type { Product } from '@/lib/catalog';
-import type { Operation } from '@/lib/store-operation';
-import { availableDate, money } from '@/lib/operation';
-import { displayDate } from '@/lib/orders';
-import { useDraft } from './cart-draft';
-import { submitOrder } from '@/app/carrinho/actions';
-export function Cart({ products, operation, today, authenticated }: { products: Product[]; operation: Operation|null; today: string; authenticated: boolean }) {
- const { draft, setDraft, ready } = useDraft();
- const [review, setReview] = useState(false);
- const [validation, setValidation] = useState('');
- const [horizon, setHorizon] = useState(90);
- const [state, action, pending] = useActionState(submitOrder, null);
- const entries = Object.entries(draft.items).map(([id, quantity]) => ({ product: products.find(p => p.id === id), id, quantity }));
- const missing = entries.some(entry => !entry.product);
- const subtotal = entries.reduce((sum,item) => sum+(item.product?.price_cents || 0)*item.quantity,0);
- const fee = draft.fulfillment === 'delivery' ? operation?.delivery_fee_cents || 0 : 0;
- const dates: string[] = [];
- if (operation) for (let offset=2; offset<=horizon; offset++) { const date = new Date(`${today}T12:00:00Z`); date.setUTCDate(date.getUTCDate()+offset); const formatted = date.toISOString().slice(0,10); if (availableDate(formatted,operation.hours,today)) dates.push(formatted); }
- function revise() {
-  if (!operation || missing || !entries.length || !availableDate(draft.desired_date, operation.hours,today) || (draft.fulfillment === 'delivery' && !draft.address.trim())) { setValidation('Escolha produtos disponíveis, uma data aberta e informe o endereço para entrega.'); return; }
-  setValidation(''); setReview(true);
- }
- if (!ready) return <section><h1>Minha encomenda</h1><p>Carregando sua encomenda…</p></section>;
- if (!entries.length) return <section><h1>Minha encomenda</h1><p>Sua encomenda ainda está vazia.</p><Link href="/">Escolher doces no catálogo</Link></section>;
- return <section><h1>{review ? 'Revisar solicitação' : 'Minha encomenda'}</h1><p>Você não paga ao enviar. A Jana analisa os detalhes e confirma o valor final antes da cobrança PIX.</p>{!operation && <p role="alert">A operação da loja aguarda configuração. Você pode preservar sua encomenda e voltar depois.</p>}{(validation || state?.error) && <p role="alert">{validation || state?.error}</p>}<ul className="cart-items">{entries.map(item => <li key={item.id}><div><strong>{item.product?.name || 'Produto indisponível'}</strong><p>{money(item.product?.price_cents || 0)} por unidade</p></div>{review ? <p>Quantidade: {item.quantity}</p> : <><label>Quantidade de {item.product?.name || 'produto indisponível'}<input type="number" min="1" max="999" value={item.quantity} onChange={event => { const quantity = Number(event.target.value); if (Number.isInteger(quantity) && quantity >= 1 && quantity <= 999) setDraft(current => ({ ...current, items: { ...current.items, [item.id]: quantity } })); }} /></label><button type="button" className="secondary" onClick={() => setDraft(current => { const items = { ...current.items }; delete items[item.id]; return { ...current,items }; })}>Remover {item.product?.name || 'produto'}</button></>}</li>)}</ul>{review ? <><p>Modalidade: {draft.fulfillment === 'delivery' ? 'Entrega' : 'Retirada'}</p>{draft.fulfillment === 'delivery' && <p>Endereço: {draft.address}</p>}<p>Data desejada: {displayDate(draft.desired_date)}</p></> : <><fieldset><legend>Como quer receber?</legend><label className="radio"><input type="radio" name="mode" checked={draft.fulfillment === 'pickup'} onChange={() => setDraft(current => ({ ...current,fulfillment:'pickup' }))}/>Retirada</label><label className="radio"><input type="radio" name="mode" checked={draft.fulfillment === 'delivery'} onChange={() => setDraft(current => ({ ...current,fulfillment:'delivery' }))}/>Entrega</label></fieldset>{draft.fulfillment === 'delivery' && <label>Endereço para entrega<textarea maxLength={1000} value={draft.address} onChange={event => setDraft(current => ({ ...current,address:event.target.value }))} required /></label>}<label>Data desejada<select value={draft.desired_date} onChange={event => setDraft(current => ({ ...current,desired_date:event.target.value }))}><option value="">Selecione uma data aberta</option>{dates.map(date => <option key={date} value={date}>{displayDate(date)}</option>)}</select></label><p>Somente dias abertos, com pelo menos dois dias de antecedência. O horário será combinado com a Jana.</p><button type="button" className="secondary" onClick={() => setHorizon(current => current+90)}>Ver mais datas</button></>}<div className="order-totals"><p>Itens: {money(subtotal)}</p><p>Taxa de entrega: {money(fee)}</p><strong>Total estimado: {money(subtotal+fee)}</strong></div>{review ? <><button type="button" className="secondary" disabled={pending} onClick={() => setReview(false)}>Voltar e editar</button>{authenticated ? <form action={action}><input type="hidden" name="request_id" value={draft.request_id}/><input type="hidden" name="items" value={JSON.stringify(entries.map(item => ({ product_id:item.id,quantity:item.quantity })))}/><input type="hidden" name="fulfillment" value={draft.fulfillment}/><input type="hidden" name="address" value={draft.address}/><input type="hidden" name="desired_date" value={draft.desired_date}/><button disabled={pending}>{pending ? 'Enviando…' : 'Enviar solicitação'}</button></form> : <><p className="notice">Entre na sua conta para enviar. O acesso pelo WhatsApp ainda está indisponível; sua encomenda permanece salva neste navegador.</p><Link className="button" href="/acesso">Acessar para enviar</Link></>}</> : <button type="button" disabled={!operation || missing} onClick={revise}>Revisar solicitação</button>}<p><Link href="/">Continuar escolhendo doces</Link></p></section>;
+"use client";
+import { useActionState, useState } from "react";
+import Link from "next/link";
+import type { Product } from "@/lib/catalog";
+import type { Operation } from "@/lib/store-operation";
+import { availableDate, money } from "@/lib/operation";
+import { displayDate } from "@/lib/orders";
+import { useDraft } from "./cart-draft";
+import { submitOrder } from "@/app/carrinho/actions";
+export function Cart({
+  products,
+  operation,
+  today,
+  authenticated,
+}: {
+  products: Product[];
+  operation: Operation | null;
+  today: string;
+  authenticated: boolean;
+}) {
+  const { draft, setDraft, ready } = useDraft();
+  const [review, setReview] = useState(false);
+  const [validation, setValidation] = useState("");
+  const [horizon, setHorizon] = useState(90);
+  const [state, action, pending] = useActionState(submitOrder, null);
+  const entries = Object.entries(draft.items).map(([id, quantity]) => ({
+    product: products.find((p) => p.id === id),
+    id,
+    quantity,
+  }));
+  const missing = entries.some((entry) => !entry.product);
+  const subtotal = entries.reduce(
+    (sum, item) => sum + (item.product?.price_cents || 0) * item.quantity,
+    0,
+  );
+  const fee =
+    draft.fulfillment === "delivery" ? operation?.delivery_fee_cents || 0 : 0;
+  const dates: string[] = [];
+  if (operation)
+    for (let offset = 2; offset <= horizon; offset++) {
+      const date = new Date(`${today}T12:00:00Z`);
+      date.setUTCDate(date.getUTCDate() + offset);
+      const formatted = date.toISOString().slice(0, 10);
+      if (availableDate(formatted, operation.hours, today))
+        dates.push(formatted);
+    }
+  function revise() {
+    if (
+      !operation ||
+      missing ||
+      !entries.length ||
+      !availableDate(draft.desired_date, operation.hours, today) ||
+      (draft.fulfillment === "delivery" && !draft.address.trim())
+    ) {
+      setValidation(
+        "Escolha produtos disponíveis, uma data aberta e informe o endereço para entrega.",
+      );
+      return;
+    }
+    setValidation("");
+    setReview(true);
+  }
+  if (!ready)
+    return (
+      <section>
+        <h1>Minha encomenda</h1>
+        <p>Carregando sua encomenda…</p>
+      </section>
+    );
+  if (!entries.length)
+    return (
+      <section>
+        <h1>Minha encomenda</h1>
+        <p>Sua encomenda ainda está vazia.</p>
+        <Link href="/">Escolher doces no catálogo</Link>
+      </section>
+    );
+  return (
+    <section>
+      <h1>{review ? "Revisar solicitação" : "Minha encomenda"}</h1>
+      <p>
+        Você não paga ao enviar. A Jana analisa os detalhes e confirma o valor
+        final antes da cobrança PIX.
+      </p>
+      {!operation && (
+        <p role="alert">
+          A operação da loja aguarda configuração. Você pode preservar sua
+          encomenda e voltar depois.
+        </p>
+      )}
+      {(validation || state?.error) && (
+        <p role="alert">{validation || state?.error}</p>
+      )}
+      <ul className="cart-items">
+        {entries.map((item) => (
+          <li key={item.id}>
+            <div>
+              <strong>{item.product?.name || "Produto indisponível"}</strong>
+              <p>{money(item.product?.price_cents || 0)} por unidade</p>
+            </div>
+            {review ? (
+              <p>Quantidade: {item.quantity}</p>
+            ) : (
+              <>
+                <label>
+                  Quantidade de {item.product?.name || "produto indisponível"}
+                  <input
+                    type="number"
+                    min="1"
+                    max="999"
+                    value={item.quantity}
+                    onChange={(event) => {
+                      const quantity = Number(event.target.value);
+                      if (
+                        Number.isInteger(quantity) &&
+                        quantity >= 1 &&
+                        quantity <= 999
+                      )
+                        setDraft((current) => ({
+                          ...current,
+                          items: { ...current.items, [item.id]: quantity },
+                        }));
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() =>
+                    setDraft((current) => {
+                      const items = { ...current.items };
+                      delete items[item.id];
+                      return { ...current, items };
+                    })
+                  }
+                >
+                  Remover {item.product?.name || "produto"}
+                </button>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      {review ? (
+        <>
+          <p>
+            Modalidade:{" "}
+            {draft.fulfillment === "delivery" ? "Entrega" : "Retirada"}
+          </p>
+          {draft.fulfillment === "delivery" && <p>Endereço: {draft.address}</p>}
+          <p>Data desejada: {displayDate(draft.desired_date)}</p>
+        </>
+      ) : (
+        <>
+          <fieldset>
+            <legend>Como quer receber?</legend>
+            <label className="radio">
+              <input
+                type="radio"
+                name="mode"
+                checked={draft.fulfillment === "pickup"}
+                onChange={() =>
+                  setDraft((current) => ({ ...current, fulfillment: "pickup" }))
+                }
+              />
+              Retirada
+            </label>
+            <label className="radio">
+              <input
+                type="radio"
+                name="mode"
+                checked={draft.fulfillment === "delivery"}
+                onChange={() =>
+                  setDraft((current) => ({
+                    ...current,
+                    fulfillment: "delivery",
+                  }))
+                }
+              />
+              Entrega
+            </label>
+          </fieldset>
+          {draft.fulfillment === "delivery" && (
+            <label>
+              Endereço para entrega
+              <textarea
+                maxLength={1000}
+                value={draft.address}
+                onChange={(event) =>
+                  setDraft((current) => ({
+                    ...current,
+                    address: event.target.value,
+                  }))
+                }
+                required
+              />
+            </label>
+          )}
+          <label>
+            Data desejada
+            <select
+              value={draft.desired_date}
+              onChange={(event) =>
+                setDraft((current) => ({
+                  ...current,
+                  desired_date: event.target.value,
+                }))
+              }
+            >
+              <option value="">Selecione uma data aberta</option>
+              {dates.map((date) => (
+                <option key={date} value={date}>
+                  {displayDate(date)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p>
+            Somente dias abertos, com pelo menos dois dias de antecedência. O
+            horário será combinado com a Jana.
+          </p>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => setHorizon((current) => current + 90)}
+          >
+            Ver mais datas
+          </button>
+        </>
+      )}
+      <div className="order-totals">
+        <p>Itens: {money(subtotal)}</p>
+        <p>Taxa de entrega: {money(fee)}</p>
+        <strong>Total estimado: {money(subtotal + fee)}</strong>
+      </div>
+      {review ? (
+        <>
+          <button
+            type="button"
+            className="secondary"
+            disabled={pending}
+            onClick={() => setReview(false)}
+          >
+            Voltar e editar
+          </button>
+          {authenticated ? (
+            <form action={action}>
+              <input type="hidden" name="request_id" value={draft.request_id} />
+              <input
+                type="hidden"
+                name="items"
+                value={JSON.stringify(
+                  entries.map((item) => ({
+                    product_id: item.id,
+                    quantity: item.quantity,
+                  })),
+                )}
+              />
+              <input
+                type="hidden"
+                name="fulfillment"
+                value={draft.fulfillment}
+              />
+              <input type="hidden" name="address" value={draft.address} />
+              <input
+                type="hidden"
+                name="desired_date"
+                value={draft.desired_date}
+              />
+              <button disabled={pending}>
+                {pending ? "Enviando…" : "Enviar solicitação"}
+              </button>
+            </form>
+          ) : (
+            <>
+              <p className="notice">
+                Entre na sua conta para enviar. O acesso pelo WhatsApp ainda
+                está indisponível; sua encomenda permanece salva neste
+                navegador.
+              </p>
+              <Link className="button" href="/acesso">
+                Acessar para enviar
+              </Link>
+            </>
+          )}
+        </>
+      ) : (
+        <button type="button" disabled={!operation || missing} onClick={revise}>
+          Revisar solicitação
+        </button>
+      )}
+      <p>
+        <Link href="/">Continuar escolhendo doces</Link>
+      </p>
+    </section>
+  );
 }
