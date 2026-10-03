@@ -2,7 +2,10 @@ import { defineConfig } from '@playwright/test';
 import { loadEnvConfig } from '@next/env';
 
 loadEnvConfig(process.cwd(), true);
-const port = process.env.E2E_PORT || '3000';
+const port = Number(process.env.E2E_PORT || '3000');
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error('E2E_PORT deve ser uma porta válida.');
+}
 
 export default defineConfig({
   testDir: './tests/e2e',
