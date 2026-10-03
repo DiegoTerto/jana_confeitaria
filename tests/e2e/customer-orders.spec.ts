@@ -53,3 +53,35 @@ test('entrega sem endereço não avança para revisão', async ({ page, customer
  await expect(page.getByRole('alert')).toHaveText('Escolha produtos disponíveis, uma data aberta e informe o endereço para entrega.');
  await expect(page.getByRole('button', { name: 'Enviar solicitação' })).toHaveCount(0);
 });
+
+test('data fechada pela administradora depois da revisão recusa envio sem criar pedido', async ({ page, browser, baseURL, customerSession, adminAccount, orderProducts }) => {
+ void customerSession;
+ await page.goto('/');
+ await page.getByRole('article').filter({ has: page.getByRole('heading', { name: orderProducts.cake, exact: true }) }).getByRole('button', { name: 'Adicionar à encomenda' }).click();
+ await page.getByRole('link', { name: 'Ver minha encomenda' }).click();
+ const dates = page.getByLabel('Data desejada', { exact: true });
+ const selected = await dates.locator('option').nth(1).getAttribute('value');
+ await dates.selectOption(selected!);
+ await page.getByRole('button', { name: 'Revisar solicitação' }).click();
+ const weekday = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][new Date(`${selected}T12:00:00Z`).getUTCDay()];
+ const adminContext = await browser.newContext({ baseURL });
+ const admin = await adminContext.newPage();
+ let changed = false;
+ try {
+  await admin.goto('/admin/login');
+  await admin.getByLabel('E-mail', { exact: true }).fill(adminAccount.email);
+  await admin.getByLabel('Senha', { exact: true }).fill(adminAccount.password);
+  await admin.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await admin.getByLabel(`${weekday} aberto`, { exact: true }).uncheck();
+  await admin.getByRole('button', { name: 'Salvar configurações' }).click();
+  await expect(admin.getByRole('status')).toHaveText('Configurações salvas.');
+  changed = true;
+  await page.getByRole('button', { name: 'Enviar solicitação' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Não foi possível enviar. Revise a disponibilidade da data e dos produtos e tente novamente.');
+  await page.goto('/meus-pedidos');
+  await expect(page.getByText('Você ainda não enviou nenhuma solicitação.')).toBeVisible();
+ } finally {
+  if (changed) { await admin.getByLabel(`${weekday} aberto`, { exact: true }).check(); await admin.getByRole('button', { name: 'Salvar configurações' }).click(); await expect(admin.getByRole('status')).toBeVisible(); }
+  await adminContext.close();
+ }
+});

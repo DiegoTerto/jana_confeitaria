@@ -1,7 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
-import { test as base, expect } from '@playwright/test';
-import { isolatedSupabase } from './fixtures';
+import { test as base, expect, isolatedSupabase } from './fixtures';
 export const test = base.extend<{ customerSession: { email: string; phone: string }; orderProducts: { cake: string; sweets: string } }>({
  customerSession: async ({ context, baseURL }, use) => {
   if (!isolatedSupabase) throw new Error('Somente Supabase isolado.');
@@ -31,3 +30,4 @@ export const test = base.extend<{ customerSession: { email: string; phone: strin
  }
 });
 export { expect, isolatedSupabase };
+
