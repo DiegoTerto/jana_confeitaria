@@ -20,6 +20,8 @@ A geração de cobrança parte do valor final de um pedido aprovado, usando a AP
 
 A API antiga de preferências não permite excluir dinheiro em conta. A API de Orders permite excluir `account_money` e, por isso, foi escolhida para respeitar o requisito de PIX exclusivo. Isso mantém o produto Checkout Pro e o redirecionamento para o link de pagamento, com uma API que suporta a restrição exigida.
 
+A conta vendedora precisa ter PIX habilitado. Para ensaios reais da API de Orders, usar as contas e credenciais indicadas pelo Mercado Pago: a referência de consulta de Orders informa que tokens de teste não são suportados e orienta usar usuários de teste com suas credenciais de produção no sandbox. A suíte deste repositório simula a API externa e não exige um pagamento real.
+
 Configurar o evento **Orders** em Webhooks no painel do Mercado Pago, apontando para a rota de notificação da aplicação. Usar a chave secreta de assinatura do webhook, além do access token do servidor. A notificação é autenticada antes da consulta da order na API. A order consultada precisa corresponder ao pedido, valor, moeda e meio PIX esperados antes da transição para pago.
 
 As referências oficiais consultadas durante a implementação foram:
@@ -28,6 +30,7 @@ As referências oficiais consultadas durante a implementação foram:
 - [Criar uma Order do Checkout Pro](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-orders/create-order)
 - [Excluir meios de pagamento, incluindo saldo](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-orders/additional-settings/exclude-payment-methods)
 - [Notificações de Orders e assinatura](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-orders/notifications)
+- [Consultar uma Order e credenciais de sandbox](https://www.mercadopago.com.br/developers/pt/reference/online-payments/checkout-pro/get-order/get)
 
 ## Validação com serviços
 
