@@ -61,7 +61,7 @@ Os cenários de pagamento simulam a API externa do Mercado Pago. Os dados de cli
 2. Escolhe retirada ou entrega e informa uma data desejada com dois dias de antecedência.
 3. A administradora analisa a solicitação, negocia os detalhes e define o valor final.
 4. Após aprovar, gera um link PIX do Mercado Pago.
-5. O cliente acessa seus pedidos com código enviado pelo WhatsApp; o pagamento é confirmado automaticamente pelo Mercado Pago.
+5. O cliente com sessão autenticada acompanha seus pedidos; o pagamento é confirmado pelo Mercado Pago. O início dessa sessão por código de WhatsApp será implementado posteriormente.
 
 ## Tecnologias escolhidas
 
