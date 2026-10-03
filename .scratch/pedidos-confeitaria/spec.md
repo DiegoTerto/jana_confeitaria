@@ -2,6 +2,14 @@
 
 **Status:** ready-for-agent
 
+## Escopo desta execução
+
+Em 2026-10-02, o responsável solicitou a implementação, **sem implementar ainda a integração com WhatsApp**. Assim, envio e validação de códigos de acesso ficam adiados. Catálogo, configuração da operação, montagem e persistência de pedidos, análise administrativa e PIX fazem parte da entrega. As telas de envio e acompanhamento exigem sessão Supabase com telefone confirmado; não há atalho público de autenticação. Os testes provisionam sessões reais somente na instância isolada.
+
+O responsável também informou não ter credenciais dos serviços neste ambiente e pediu que configuração e testes fossem preparados. A execução da jornada com Supabase e Mercado Pago permanece pendente até configurar esses serviços. A direção visual continua sujeita à avaliação; a implementação usa a identidade artesanal e o aviso de pagamento posterior do protótipo, sem alterar seus arquivos.
+
+A integração PIX usa a API atual de Orders do Checkout Pro, que permite excluir dinheiro em conta; a API antiga de preferências não suporta essa exclusão. A decisão técnica preserva o requisito de PIX exclusivo. Referências e limites estão em `docs/integration-notes.md`.
+
 ## Problem Statement
 
 Clientes que querem encomendar produtos da Jana Confeitaria Artesanal precisam conhecer o catálogo e informar o que desejam, mas o pedido depende de uma análise humana. A administradora precisa avaliar a possibilidade de atender cada solicitação, negociar alterações e definir o valor final antes de cobrar. Sem um fluxo centralizado, catálogo, detalhes do pedido, negociação e confirmação do PIX ficam espalhados entre conversas e ações manuais.
