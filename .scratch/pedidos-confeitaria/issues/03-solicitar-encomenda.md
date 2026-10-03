@@ -15,3 +15,7 @@
 - [ ] O cliente revisa os itens e valores estimados antes de enviar a solicitação.
 - [ ] O pedido enviado fica com status “em análise” e aparece na área “Meus pedidos” do cliente.
 - [ ] Nenhum pagamento é iniciado durante o envio da solicitação.
+
+## Comments
+
+- 2026-10-02: protótipo visual descartável em `codex/prototype-catalogo-pedido`, arquivo `prototype/catalogo-pedido/index.html`. Permite comparar revisão em diálogo (A/B) e fluxo em etapas (C), com retirada/entrega e valores estimados. Contexto em `../prototype-visual.md`; integrações e acesso são simulados, implementação segue pendente.
