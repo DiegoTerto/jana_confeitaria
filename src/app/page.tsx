@@ -1,0 +1,1 @@
+export default function Home() { return <section><p className="eyebrow">Jana Confeitaria Artesanal</p><h1>Um carinho em cada encomenda</h1><p>Nosso catálogo estará disponível em breve.</p></section>; }
