@@ -79,6 +79,7 @@ Para executar a jornada PIX com a instância isolada, definir também `E2E_MP_MO
 - [Especificação](.scratch/pedidos-confeitaria/spec.md)
 - [Tickets de implementação](.scratch/pedidos-confeitaria/issues/)
 - [Orientações para agentes](AGENTS.md)
+- [Revisão e verificação desta implementação](docs/implementation-review.md)
 
 Os tickets são arquivos Markdown locais, com dependências, critérios de aceitação e registros de implementação e validação.
 

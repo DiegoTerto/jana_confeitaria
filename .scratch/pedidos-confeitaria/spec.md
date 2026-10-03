@@ -1,6 +1,10 @@
 # Especificação: Pedidos da Jana Confeitaria Artesanal
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
+
+**Resolution:** resolved
+
+**Validation:** pending isolated Supabase configuration and Mercado Pago sandbox validation
 
 ## Escopo desta execução
 
@@ -105,3 +109,11 @@ Cada nova solicitação fica em análise, sem iniciar cobrança. A administrador
 - Os tickets de implementação aprovados estão numerados em dependência: configuração da operação; catálogo e busca; solicitação; análise administrativa; PIX e confirmação.
 - A especificação e os tickets usam o vocabulário de `CONTEXT.md`: pedido, retirada, entrega, taxa de entrega e administradora.
 - O detalhe de calendário para interpretar “dois dias” deve ser implementado de forma consistente no fuso de operação da confeitaria; a regra comercial permanece a antecedência mínima de dois dias já acordada.
+
+## Answer
+
+Escopo autorizado implementado na branch `codex/implementar-pedidos`: operação, catálogo, solicitação e acompanhamento, análise administrativa e PIX com confirmação autenticada. Os cinco tickets registram `Resolution: resolved`; a triagem permanece `ready-for-human` para a configuração dos serviços e avaliação visual. A integração de códigos de WhatsApp continua adiada conforme solicitado.
+
+Verificação final em 2026-10-02: TypeScript e build de produção passaram. Suíte Playwright integrada com API externa simulada: 8 testes passaram e 11 foram explicitamente ignorados por ausência de Supabase isolado. As cinco migrações passaram em verificação de sintaxe PostgreSQL com schemas Auth/Storage substitutos, que não equivale a teste de integração Supabase. A jornada persistida e a API real de pagamentos não foram executadas.
+
+Os seis achados da revisão foram corrigidos e confirmados pelos dois revisores. Configuração em `README.md` e `docs/payments.md`; registro em `docs/implementation-review.md`.
