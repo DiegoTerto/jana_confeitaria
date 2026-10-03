@@ -40,7 +40,7 @@ O valor inicial da entrega é R$ 15,00. Segunda-feira começa fechada; os demais
 
 Preencher as variáveis Mercado Pago do modelo de ambiente e configurar o webhook em uma URL HTTPS pública. A integração usa Checkout Pro pela API de Orders para excluir os meios diferentes de PIX, incluindo saldo de conta. O link só é gerado para um pedido aprovado e usa seu valor final.
 
-Consultar [as notas de integração](docs/integration-notes.md) para as referências oficiais e a configuração do evento. O retorno do checkout não confirma pagamento. A confirmação usa webhook autenticado e consulta à API do Mercado Pago.
+Consultar [a configuração de PIX](docs/payments.md) para as variáveis, a rota `/api/mercado-pago/webhook` e o evento Orders, e [as notas de integração](docs/integration-notes.md) para as referências oficiais. O retorno do checkout não confirma pagamento. A confirmação usa webhook autenticado e consulta à API do Mercado Pago.
 
 ## Verificação
 
@@ -54,6 +54,8 @@ pnpm test:e2e
 A suíte E2E usa a interface do cliente e do painel. Os cenários com persistência exigem um projeto Supabase **isolado**, com migrações aplicadas e `E2E_SUPABASE_ISOLATED=true`. As fixtures criam contas exclusivamente nesse projeto; nunca usar uma base produtiva. Sem essas variáveis, os cenários dependentes de Supabase são explicitamente ignorados.
 
 Os cenários de pagamento simulam a API externa do Mercado Pago. Os dados de cliente e as sessões são provisionados pelas fixtures, sem implementar o WhatsApp nem abrir um atalho de acesso em produção. A confirmação por código inválido ou expirado será coberta quando essa integração for implementada.
+
+Para executar a jornada PIX com a instância isolada, definir também `E2E_MP_MOCK=true` no ambiente de testes. A suíte inicia e encerra o simulador local; as credenciais simuladas de pagamento são fornecidas pelo Playwright. Essa jornada não gera cobranças reais. Os testes públicos do webhook continuam executáveis sem Supabase.
 
 ## Fluxo do pedido
 
