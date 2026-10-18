@@ -18,6 +18,14 @@ Create a new file under `.scratch/<feature-slug>/` (creating the directory if ne
 
 Read the file at the referenced path. The user will normally pass the path or the issue number directly.
 
+## Implementation tickets
+
+For spec implementation, keep `Status:` as one of the canonical triage labels in `triage-labels.md`. Record progress separately with `Execution: claimed` while an agent owns the ticket and `Resolution: resolved` when the authorized code is complete.
+
+An implementation ticket is unblocked when every ticket in `Blocked by:` has `Resolution: resolved`. Select the lowest-numbered unblocked ticket with `Status: ready-for-agent`, no resolution and no active claim. Claim it before editing code.
+
+To close implementation work, set `Resolution: resolved`, remove the claim and append `## Answer` with the result and validation evidence. If runtime validation still needs human configuration, use `Status: ready-for-human` and a `Validation:` line naming what remains. Record deliberately deferred scope in the answer and leave its acceptance boxes unchecked.
+
 ## Wayfinding operations
 
 Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.

@@ -1,0 +1,9 @@
+# Catálogo e fotos
+
+Aplicar `migrations/20261003020000_catalog.sql` após a configuração da operação. Ela cria produtos e o bucket público `product-photos`; somente administradoras autorizadas em `admin_users` podem escrever produtos e fotos. O painel aceita JPG, PNG ou WebP de até 5 MB. O limite da requisição de Server Actions é 6 MB para acomodar o formulário.
+
+O catálogo começa vazio. `demo-catalog.sql` é um seed **opcional**, executado manualmente pelo SQL Editor apenas em ambiente demonstrativo. Os nomes, descrições e preços são identificados como ilustrativos. Não é uma migration e não é aplicado automaticamente.
+
+Sem foto, a interface usa uma ilustração SVG identificada. Substitua por fotos e informações reais no painel `/admin/produtos`. Ao editar, a administradora pode substituir ou remover a foto; fotos anteriores são removidas após o produto ser salvo.
+
+O cenário Playwright `admin-catalog.spec.ts` usa uma administradora temporária na instância Supabase isolada, cadastra e edita um produto com foto, e verifica o catálogo e a busca móvel. Esses produtos ficam na instância de testes para permitir inspeção; nunca use a base produtiva. O cenário não é executado enquanto as credenciais isoladas não forem configuradas.
