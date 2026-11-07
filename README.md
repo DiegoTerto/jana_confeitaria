@@ -23,7 +23,7 @@ Copiar `.env.example` para `.env.local` e preencher os valores localmente. Nunca
 
 ## Configurar o Supabase
 
-1. Criar um projeto Supabase e preencher URL, chave pública e chave de serviço no arquivo de ambiente.
+1. Criar um projeto Supabase e preencher URL, chave pública (publishable) e chave secreta do servidor no arquivo de ambiente. Os nomes locais continuam `NEXT_PUBLIC_SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY`; aceitam as chaves atuais do Supabase.
 2. Aplicar os arquivos de `supabase/migrations/` em ordem pelo SQL Editor ou pelo fluxo de migrações do Supabase. As migrações incluem tabelas, políticas de acesso e o bucket das fotos.
 3. Criar a conta da administradora em **Authentication → Users** no dashboard do Supabase, com e-mail confirmado e senha. A aplicação não oferece cadastro público administrativo.
 4. Autorizar o UID dessa conta pelo SQL Editor:
@@ -41,6 +41,8 @@ Após preencher `.env.local` e aplicar as migrações, `pnpm store:import` mostr
 A seleção feita antes da configuração é transferida ao carrinho real somente quando os IDs correspondentes do catálogo oficial estão cadastrados. Itens não importados permanecem preservados na seleção local.
 
 O valor inicial da entrega é R$ 15,00. Segunda-feira começa fechada; os demais dias abrem das 08:00 às 18:00. O cliente informa apenas a data, com antecedência de dois dias de calendário no fuso de São Paulo.
+
+Ativação local concluída em 2026-11-06: banco da loja conectado, sete migrações aplicadas, 48 bolos oficiais importados (14 por kg e 39 fotos) e acesso administrativo provisionado para a conta criada pelo responsável. Envio sem conta e recebimento no painel foram validados no serviço real, sem cobrança. O pedido temporário foi removido após a conferência. As credenciais permanecem no arquivo privado `.env.local`, ignorado pelo Git; não repetir a aplicação completa do schema neste banco. PIX e publicação pública ainda precisam de configuração. Ver [registro e evidências da ativação](.scratch/configurar-loja/issues/01-ativar-envio.md).
 
 ## PIX
 
