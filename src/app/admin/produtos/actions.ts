@@ -12,6 +12,8 @@ export async function saveProduct(
   const name = String(form.get("name") || "").trim();
   const description = String(form.get("description") || "").trim();
   const price = centsFromInput(String(form.get("price") || ""));
+  const category = String(form.get("category") || "Da cozinha da Jana").trim();
+  const sellingUnit = String(form.get("selling_unit") || "un");
   const photo = form.get("photo");
   const allowed: Record<string, string> = {
     "image/jpeg": "jpg",
@@ -24,6 +26,7 @@ export async function saveProduct(
     !description ||
     description.length > 2000 ||
     !price ||
+    !category || category.length > 80 || !["un", "kg"].includes(sellingUnit) ||
     (id && !/^[0-9a-f-]{36}$/.test(id)) ||
     (photo instanceof File &&
       photo.size > 0 &&
@@ -51,7 +54,7 @@ export async function saveProduct(
     if (error) return { error: "foto" };
     path = uploaded;
   }
-  const values = { name, description, price_cents: price, photo_path: path };
+  const values = { name, description, price_cents: price, photo_path: path, category, selling_unit: sellingUnit };
   const result = id
     ? await db
         .from("products")

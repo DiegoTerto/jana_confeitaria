@@ -4,6 +4,7 @@ import { officialMenu } from "@/lib/official-menu";
 import { operationToday } from "@/lib/operation";
 import { loadOperation } from "@/lib/store-operation";
 import { hasSupabase, supabaseServer } from "@/lib/supabase/server";
+import { guestOrderingConfigured } from "@/lib/guest-orders";
 export const dynamic = "force-dynamic";
 export default async function CartPage() {
   const reference = !hasSupabase();
@@ -11,21 +12,22 @@ export default async function CartPage() {
     loadProducts(),
     loadOperation(),
   ]);
-  let authenticated = false;
+  let defaultPhone = "";
   if (hasSupabase()) {
     const db = await supabaseServer();
     const {
       data: { user },
     } = await db.auth.getUser();
-    authenticated = Boolean(user?.phone && user.phone_confirmed_at);
+    if (user?.phone_confirmed_at) defaultPhone = user.phone || "";
   }
   return (
     <Cart
       source={reference ? "reference" : "live"}
-      products={reference ? officialMenu.map((cake) => ({ ...cake, photo_path: null })) : products}
+      products={reference ? officialMenu.map((cake) => ({ ...cake, photo_path: null })) : products.map((product) => ({ ...product, unit: product.selling_unit || "un" as const }))}
       operation={operation}
       today={operationToday()}
-      authenticated={authenticated}
+      defaultPhone={defaultPhone}
+      orderingEnabled={guestOrderingConfigured()}
     />
   );
 }

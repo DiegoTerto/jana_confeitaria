@@ -11,10 +11,11 @@ export type OrderItem = {
   product_name: string;
   unit_price_cents: number;
   quantity: number;
+  selling_unit?: "un" | "kg";
 };
 export type Order = {
   id: string;
-  user_id: string;
+  user_id: string | null;
   request_id: string;
   customer_phone: string;
   status: OrderStatus;

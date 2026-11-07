@@ -1,55 +1,7 @@
+import menu from "./official-menu.json";
+
 // Cardápio oficial fornecido pela Jana. Fonte: Cardápio 2026 atualizado.pdf, páginas 5–17.
 export const categories = ['Todos', 'Simples', 'Com cobertura', 'Fitness', 'Bolos e tortas por kg', 'Gelados'] as const;
 export type Category = (typeof categories)[number];
-export type OfficialCake = { id: string; name: string; price_cents: number; category: Category; description: string; image?: string; unit: 'un' | 'kg'; page: number };
-const rows: [string, number, Category, string, string | undefined, number][] = [
-  ['Limão siciliano',44,'Simples','Bolo simples de limão siciliano.','p5-6',5],
-  ['Chocolate',44,'Simples','Bolo simples de chocolate.','p5-7',5],
-  ['Fubá',44,'Simples','Bolo simples de fubá.','p5-4',5],
-  ['Laranja',49,'Simples','Bolo de laranja.','p5-5',5],
-  ['Cenoura',44,'Simples','Bolo simples de cenoura.','p5-2',5],
-  ['Maçã',44,'Simples','Bolo simples de maçã.','p5-3',5],
-  ['Banana com aveia',49,'Fitness','Banana, uvas-passas, canela, açúcar mascavo e farinha de aveia.','p7-1',7],
-  ['Sensação',49,'Com cobertura','Massa de chocolate, cobertura trufada de brigadeiro branco com sabor de morango e granulado ao leite.','p9-2',9],
-  ['Churros',49,'Com cobertura','Massa de churros, cobertura trufada de doce de leite e granulado de caramelo.','p9-1',9],
-  ['Frutas vermelhas',55,'Com cobertura','Massa de leite, chocolate branco trufado, geleia de frutas vermelhas e morango.','p9-5',9],
-  ['Ferrero Rocher',49,'Com cobertura','Massa de chocolate, chocolate belga trufado, riscos de Nutella, amendoim e brigadeiro de amendoim.','p9-4',9],
-  ['Chocolate belga',49,'Com cobertura','Massa de chocolate, cobertura de chocolate belga trufado e granulado de chocolate.','p9-6',9],
-  ['Brigadeiro branco',49,'Com cobertura','Massa de chocolate, chocolate branco trufado e riscos de Nutella.','p9-7',9],
-  ['Ninho cremoso',65,'Com cobertura','Massa de chocolate, cobertura de Ninho com chocolate trufado, leite Ninho e granulado.','p10-2',10],
-  ['Fubá com goiabada trufado',49,'Com cobertura','Massa de fubá, brigadeiro branco trufado e fios de goiabada.','p10-1',10],
-  ['Limão siciliano com cobertura',49,'Com cobertura','Massa de limão siciliano, cobertura de limão e granulado de chocolate branco.','p10-4',10],
-  ['Cenoura com chocolate',49,'Com cobertura','Massa de cenoura, cobertura de chocolate belga trufado e granulado.','p10-3',10],
-  ['Amendoim',49,'Com cobertura','Massa de amendoim, doce de leite cozido trufado e amendoim xerém.','p10-5',10],
-  ['Pão de mel',49,'Com cobertura','Massa de chocolate, doce de leite trufado e granulado de caramelo ou chocolate.','p10-6',10],
-  ['Fubá com cream cheese',65,'Com cobertura','Fubá com cream cheese, goiabada e decoração de coração de goiabada.','p11-2',11],
-  ['Cookies',49,'Com cobertura','Massa de chocolate, chocolate branco trufado, brigadeiro belga, cookies e granulado.','p11-1',11],
-  ['Fubá com goiabada',49,'Com cobertura','Massa de fubá com pedaços de goiabada e cobertura de goiabada.','p11-4',11],
-  ['Chalote',69,'Com cobertura','Massa de chocolate, brigadeiro belga trufado e brigadeiros. Consulte também os sabores cenoura, limão siciliano, fubá com goiabada e cream cheese e marshmallow.','p11-3',11],
-  ['Piscina de chocolate com morango',88,'Com cobertura','Massa de chocolate, cobertura belga trufada e morangos.','p11-5',11],
-  ['Merengue',89,'Com cobertura','Massa de limão siciliano, cobertura de brigadeiro, merengue e morangos.','p11-6',11],
-  ['Pistache',78,'Com cobertura','Massa de chocolate, cobertura de pistache e brigadeiro belga.','p12-2',12],
-  ['Paçoca',49,'Com cobertura','Massa de paçoca, brigadeiro de paçoca e paçoca esfarelada.','p12-1',12],
-  ['Prestígio',49,'Com cobertura','Massa de chocolate, cobertura de brigadeiro belga e coco ralado.','p12-3',12],
-  ['Neskik',49,'Com cobertura','Massa de leite, cobertura de Neskik e granulado nobre.','p12-4',12],
-  ['Toalha felpuda',52,'Com cobertura','Massa de coco, cobertura de leite condensado e coco ralado.','p12-5',12],
-  ['Rypado',60,'Com cobertura','Massa de chocolate, chocolate belga trufado com chocolate meio amargo, Nutella e sucrilhos.','p12-6',12],
-  ['Piscina de cenoura',67,'Com cobertura','Cobertura de chocolate belga trufado com brigadeiros.','p13-2',13],
-  ['Piscina de chocolate',70,'Com cobertura','Cobertura de caramelo salgado com ganache, morango e Ferrero Rocher.','p13-1',13],
-  ['Bolacha Negresco',70,'Com cobertura','Massa de chocolate, brigadeiro branco trufado e bolacha Negresco.','p13-3',13],
-  ['Merengue de morango',85,'Bolos e tortas por kg','Bolo ou torta por quilo. Consulte os detalhes da composição com a Jana.',undefined,15],
-  ['Doce de leite',85,'Bolos e tortas por kg','Bolo ou torta por quilo. Consulte os detalhes da composição com a Jana.',undefined,15],
-  ['Torta de limão',79,'Bolos e tortas por kg','Torta de limão vendida por quilo.',undefined,15],
-  ['Frutas',85,'Bolos e tortas por kg','Bolo ou torta de frutas, por quilo.',undefined,15],
-  ['Sonho de Valsa',85,'Bolos e tortas por kg','Bolo ou torta por quilo. Consulte os detalhes da composição com a Jana.',undefined,15],
-  ['Dois amores',79,'Bolos e tortas por kg','Bolo ou torta por quilo. Consulte os detalhes da composição com a Jana.',undefined,15],
-  ['Torta trufada',79,'Bolos e tortas por kg','Torta trufada vendida por quilo.',undefined,15],
-  ['Ninho com Nutella',89,'Bolos e tortas por kg','Bolo ou torta por quilo. Consulte os detalhes da composição com a Jana.',undefined,15],
-  ['Floresta negra',85,'Bolos e tortas por kg','Bolo ou torta por quilo. Consulte os detalhes da composição com a Jana.',undefined,15],
-  ['Gelado de brigadeiro',90,'Gelados','Massa de chocolate com brigadeiro trufado. Valor por quilo.','p17-2',17],
-  ['Gelado dueto',98,'Gelados','Ganache de chocolate branco e ganache de chocolate meio amargo. Valor por quilo.','p17-1',17],
-  ['Gelado de frutas vermelhas',98,'Gelados','Massa branca com brigadeiro branco trufado. Valor por quilo.','p17-4',17],
-  ['Gelado de coco',98,'Gelados','Massa branca com cobertura de coco cremoso. Valor por quilo.','p17-3',17],
-  ['Gelado de pão de mel',98,'Gelados','Massa de chocolate, recheio de pão de mel e cobertura de brigadeiro trufado. Valor por quilo.','p17-5',17],
-];
-export const officialMenu: OfficialCake[] = rows.map(([name,price,category,description,image,page],i)=>({id:`official-${i+1}`,name,price_cents:price*100,category,description,image:image ? `/images/bolos/${image}.webp` : undefined,unit:category==='Gelados'||category==='Bolos e tortas por kg'?'kg':'un',page}));
+export type OfficialCake = { id: string; product_id: string; name: string; price_cents: number; category: Category; description: string; image?: string; unit: 'un' | 'kg'; page: number };
+export const officialMenu = menu as OfficialCake[];

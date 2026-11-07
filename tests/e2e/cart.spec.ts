@@ -1,14 +1,9 @@
 import { test, expect } from "@playwright/test";
-test("cliente encontra o carrinho preservado ao voltar do acesso pendente", async ({
+test("rota antiga de acesso leva diretamente à encomenda sem exigir conta", async ({
   page,
 }) => {
   await page.goto("/acesso");
-  await expect(
-    page.getByText("O acesso de clientes ainda está indisponível.", {
-      exact: false,
-    }),
-  ).toBeVisible();
-  await page.getByRole("link", { name: "Voltar para minha encomenda" }).click();
+  await expect(page).toHaveURL(/\/carrinho$/);
   await expect(
     page.getByRole("heading", { name: "Minha encomenda" }),
   ).toBeVisible();

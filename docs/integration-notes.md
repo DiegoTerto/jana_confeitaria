@@ -1,12 +1,14 @@
 # Integrações e limites desta entrega
 
-## WhatsApp adiado
+## Clientes sem conta (decisão de 2026-11-06)
 
-Por solicitação da pessoa responsável pelo projeto, esta entrega não envia nem valida códigos de acesso pelo WhatsApp Business. Também não envia mensagens de negociação, aprovação, recusa ou cobrança.
+O responsável definiu que clientes não devem criar conta: informam um telefone na finalização. O número é usado para contato manual pela Jana e não é apresentado como verificado. Não há necessidade de Twilio, WhatsApp Business ou SMTP para enviar uma solicitação.
 
-O catálogo pode ser consultado sem login. Envio e consulta de pedidos exigem uma sessão Supabase válida. Sem a integração de acesso, novos clientes ainda não conseguem iniciar essa sessão pela interface pública. A interface informa essa pendência e preserva a montagem da encomenda. Não há um código universal, senha de cliente ou autenticação fictícia em produção.
+O catálogo é público. O envio passa por uma Server Action que valida os dados e chama `create_guest_order` com a chave de serviço, sem expô-la ao cliente. Essa função é executável somente por `service_role`; `anon` e `authenticated` não recebem acesso. Ela valida preço, agenda, taxa, itens e telefone no servidor/banco e mantém o pedido em análise, sem cobrança.
 
-Os testes provisionam identidades e sessões somente na instância Supabase isolada. Essas fixtures são infraestrutura de teste e não constituem uma alternativa de login para clientes.
+Um token aleatório de 32 bytes fica em cookie HttpOnly com validade de 30 dias. O banco guarda apenas SHA-256 do token. A consulta do histórico filtra esse hash no servidor antes de obter os pedidos e os links de pagamento correspondentes. Telefone e ID do pedido não permitem consultar o histórico. O painel da administradora continua exigindo usuário autenticado e participação em `admin_users`.
+
+Contas autenticadas legadas continuam suportadas para compatibilidade; não há formulário público de login ou cadastro de cliente. Fixtures antigas de telefone confirmado permanecem restritas ao projeto Supabase isolado.
 
 ## Supabase
 

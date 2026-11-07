@@ -6,6 +6,8 @@ export type Product = {
   description: string;
   price_cents: number;
   photo_path: string | null;
+  category?: string;
+  selling_unit?: "un" | "kg";
 };
 export function photoUrl(path: string | null) {
   return path && process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -24,7 +26,7 @@ export async function loadProducts(): Promise<{
   const db = await supabaseServer();
   const { data, error } = await db
     .from("products")
-    .select("id,name,description,price_cents,photo_path")
+    .select("id,name,description,price_cents,photo_path,category,selling_unit")
     .order("name");
   return {
     products: data || [],

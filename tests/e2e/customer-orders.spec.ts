@@ -60,7 +60,7 @@ test("cliente revisa vários produtos e envia entrega sem iniciar pagamento", as
   ).toBeVisible();
 });
 
-test("visitante preserva itens ao encontrar acesso pelo WhatsApp adiado", async ({
+test("visitante informa telefone e envia sem criar conta", async ({
   page,
   orderProducts,
 }) => {
@@ -70,6 +70,7 @@ test("visitante preserva itens ao encontrar acesso pelo WhatsApp adiado", async 
   });
   await cake.getByRole("button", { name: "Adicionar à encomenda" }).click();
   await page.getByRole("link", { name: "Ver minha encomenda" }).click();
+  await page.getByLabel("Telefone para contato", { exact: true }).fill("(11) 99999-9999");
   const date = await page
     .getByLabel("Data desejada", { exact: true })
     .locator("option")
@@ -80,22 +81,12 @@ test("visitante preserva itens ao encontrar acesso pelo WhatsApp adiado", async 
   await expect(
     page.getByText("Taxa de entrega: R$ 0,00", { exact: true }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Acessar para enviar" }).click();
-  await expect(
-    page.getByText("O acesso de clientes ainda está indisponível.", {
-      exact: false,
-    }),
-  ).toBeVisible();
-  await page.getByRole("link", { name: "Voltar para minha encomenda" }).click();
-  await expect(
-    page.getByText(orderProducts.cake, { exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByLabel(`Quantidade de ${orderProducts.cake}`, { exact: true }),
-  ).toHaveValue("1");
-  await expect(page.getByLabel("Data desejada", { exact: true })).toHaveValue(
-    date!,
-  );
+  await expect(page.getByRole("link", { name: "Acessar para enviar" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Enviar solicitação" }).click();
+  await expect(page).toHaveURL(/\/meus-pedidos/);
+  await expect(page.getByText("Solicitação enviada. A Jana vai analisar sua encomenda.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(orderProducts.cake, { exact: false })).toBeVisible();
 });
 
 test("entrega sem endereço não avança para revisão", async ({

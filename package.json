@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "store:check": "node scripts/check-store.mjs",
+    "store:schema": "node scripts/build-store-schema.mjs",
+    "store:import": "node scripts/import-official-catalog.mjs",
+    "test:unit": "node --experimental-strip-types --test tests/unit/*.test.ts",
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
@@ -18,6 +22,7 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.5.15",
     "@next/env": "16.3.8",
     "@playwright/test": "^1.55.0",
     "@types/node": "^24.0.0",

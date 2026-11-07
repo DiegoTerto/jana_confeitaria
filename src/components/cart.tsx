@@ -7,20 +7,24 @@ import { availableDate, money } from "@/lib/operation";
 import { displayDate } from "@/lib/orders";
 import { useDraft, type DraftSource } from "./cart-draft";
 import { submitOrder } from "@/app/carrinho/actions";
+import { normalizeCustomerPhone } from "@/lib/phone";
 export function Cart({
   products,
   operation,
   today,
-  authenticated,
+  defaultPhone = "",
+  orderingEnabled = false,
   source = "live",
 }: {
   products: (Product & { unit?: "un" | "kg" })[];
   operation: Operation | null;
   today: string;
-  authenticated: boolean;
+  defaultPhone?: string;
+  orderingEnabled?: boolean;
   source?: DraftSource;
 }) {
-  const { draft, setDraft, ready } = useDraft(source);
+  const { draft, setDraft, ready } = useDraft(source, products.map((product) => product.id));
+  const phone = draft.customer_phone || defaultPhone;
   const [review, setReview] = useState(false);
   const [validation, setValidation] = useState("");
   const [horizon, setHorizon] = useState(90);
@@ -50,13 +54,15 @@ export function Cart({
     if (source === "reference") return;
     if (
       !operation ||
+      !orderingEnabled ||
+      !normalizeCustomerPhone(phone) ||
       missing ||
       !entries.length ||
       !availableDate(draft.desired_date, operation.hours, today) ||
       (draft.fulfillment === "delivery" && !draft.address.trim())
     ) {
       setValidation(
-        "Escolha produtos disponíveis, uma data aberta e informe o endereço para entrega.",
+        "Informe um telefone com DDD, escolha produtos disponíveis, uma data aberta e o endereço para entrega.",
       );
       return;
     }
@@ -96,6 +102,11 @@ export function Cart({
       {(validation || state?.error) && (
         <p role="alert">{validation || state?.error}</p>
       )}
+      {review ? <p>Telefone para contato: {phone}</p> : <label>
+        Telefone para contato
+        <input type="tel" name="customer_phone" aria-label="Telefone para contato" aria-describedby="checkout-phone-help" autoComplete="tel" inputMode="tel" maxLength={40} placeholder="(44) 99999-9999" value={phone} onChange={(event) => setDraft((current) => ({ ...current, customer_phone: event.target.value }))} required />
+        <small id="checkout-phone-help">Não precisa criar conta. A Jana usará este número para combinar os detalhes.</small>
+      </label>}
       <ul className="cart-items">
         {entries.map((item) => (
           <li key={item.id}>
@@ -252,8 +263,8 @@ export function Cart({
           >
             Voltar e editar
           </button>
-          {authenticated ? (
             <form action={action}>
+              <input type="hidden" name="customer_phone" value={phone} />
               <input type="hidden" name="request_id" value={draft.request_id} />
               <input
                 type="hidden"
@@ -276,25 +287,13 @@ export function Cart({
                 name="desired_date"
                 value={draft.desired_date}
               />
-              <button disabled={pending}>
+              <button disabled={pending || !orderingEnabled}>
                 {pending ? "Enviando…" : "Enviar solicitação"}
               </button>
             </form>
-          ) : (
-            <>
-              <p className="notice">
-                Entre na sua conta para enviar. O acesso pelo WhatsApp ainda
-                está indisponível; sua encomenda permanece salva neste
-                navegador.
-              </p>
-              <Link className="button" href="/acesso">
-                Acessar para enviar
-              </Link>
-            </>
-          )}
         </>
       ) : (
-        <button type="button" disabled={!operation || missing} onClick={revise}>
+        <button type="button" disabled={!operation || !orderingEnabled || missing} onClick={revise}>
           Revisar solicitação
         </button>
       )}

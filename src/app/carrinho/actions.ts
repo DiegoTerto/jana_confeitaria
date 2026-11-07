@@ -1,16 +1,21 @@
 "use server";
-import { requireCustomer } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { supabaseServer } from "@/lib/supabase/server";
+import { supabaseService } from "@/lib/supabase/service";
+import { ensureGuestOrderHash, guestOrderingConfigured } from "@/lib/guest-orders";
+import { normalizeCustomerPhone } from "@/lib/phone";
 export async function submitOrder(
   _previous: { error: string } | null,
   form: FormData,
 ) {
-  const { db } = await requireCustomer();
+  if (!guestOrderingConfigured()) return { error: "O envio de pedidos ainda aguarda a configuração da loja." };
   const request = String(form.get("request_id") || "");
   const mode = String(form.get("fulfillment") || "");
   const address = String(form.get("address") || "").trim();
   const date = String(form.get("desired_date") || "");
+  const phone = normalizeCustomerPhone(String(form.get("customer_phone") || ""));
+  if (!phone) return { error: "Informe um telefone válido com DDD para a Jana entrar em contato." };
   let items: unknown;
   try {
     items = JSON.parse(String(form.get("items") || ""));
@@ -29,18 +34,29 @@ export async function submitOrder(
     (mode === "delivery" && (!address || address.length > 1000))
   )
     return { error: "Revise os itens, a data e o endereço da sua encomenda." };
-  const { data, error } = await db.rpc("create_order", {
+  const publicDb = await supabaseServer();
+  const { data: { user } } = await publicDb.auth.getUser();
+  const isExistingCustomer = Boolean(user?.phone_confirmed_at && normalizeCustomerPhone(user.phone || "") === phone);
+  const parameters = {
     p_request_id: request,
     p_items: items,
     p_fulfillment: mode,
     p_address: mode === "delivery" ? address : null,
     p_desired_date: date,
-  });
+  };
+  const { data, error } = isExistingCustomer
+    ? await publicDb.rpc("create_order", parameters)
+    : await supabaseService().rpc("create_guest_order", {
+      ...parameters,
+      p_phone: phone,
+      p_guest_access_hash: await ensureGuestOrderHash(),
+    });
   if (error || !data)
     return {
       error:
         "Não foi possível enviar. Revise a disponibilidade da data e dos produtos e tente novamente.",
     };
   revalidatePath("/meus-pedidos");
+  revalidatePath("/admin/pedidos");
   redirect(`/meus-pedidos?enviado=${data}`);
 }

@@ -75,7 +75,7 @@ function ProductDetails({ product, mode, canAdd, quantity, onAdd, onClose }: {
 }
 
 export function StorefrontCatalog({ products, mode, error }: StorefrontCatalogProps) {
-  const { draft, setDraft, ready } = useDraft(mode === "reference" ? "reference" : "live");
+  const { draft, setDraft, ready } = useDraft(mode === "reference" ? "reference" : "live", products.map((product) => product.id));
   const [category, setCategory] = useState("Todos");
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState(false);

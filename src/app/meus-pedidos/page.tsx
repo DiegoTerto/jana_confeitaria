@@ -1,33 +1,18 @@
-import { requireCustomer } from "@/lib/auth";
-import { ORDER_STATUS, displayDate, type Order } from "@/lib/orders";
+import { ORDER_STATUS, displayDate } from "@/lib/orders";
 import { money } from "@/lib/operation";
 import { ClearSentDraft } from "@/components/cart-draft";
 import Link from "next/link";
 import { validCheckoutUrl } from "@/lib/mercado-pago";
+import { loadCustomerOrders } from "@/lib/customer-orders";
 export const dynamic = "force-dynamic";
 export default async function OrdersPage({
   searchParams,
 }: {
   searchParams: Promise<{ enviado?: string }>;
 }) {
-  const { db, user } = await requireCustomer();
-  const { data, error } = await db
-    .from("orders")
-    .select("*,order_items(*)")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
+  const { orders, payments, error, paymentError } = await loadCustomerOrders();
   const { enviado } = await searchParams;
-  const orders = (data || []) as Order[];
   const sent = orders.find((order) => order.id === enviado);
-  const { data: payments, error: paymentError } = orders.length
-    ? await db
-        .from("payments")
-        .select("order_id,checkout_url")
-        .in(
-          "order_id",
-          orders.map((order) => order.id),
-        )
-    : { data: [], error: null };
   const urls = new Map(
     (payments || [])
       .filter((payment) => validCheckoutUrl(payment.checkout_url))
@@ -36,6 +21,7 @@ export default async function OrdersPage({
   return (
     <section>
       <h1>Meus pedidos</h1>
+      <p>Os pedidos enviados neste navegador aparecem aqui. Não é necessário criar conta; o telefone informado serve para a Jana entrar em contato.</p>
       {sent && (
         <>
           <ClearSentDraft requestId={sent.request_id} />
@@ -64,7 +50,7 @@ export default async function OrdersPage({
             <ul>
               {order.order_items.map((item) => (
                 <li key={item.id}>
-                  {item.quantity} × {item.product_name} ·{" "}
+                  {item.quantity} {item.selling_unit === "kg" ? "kg de" : "×"} {item.product_name} ·{" "}
                   {money(item.unit_price_cents * item.quantity)}
                 </li>
               ))}

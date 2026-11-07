@@ -51,6 +51,14 @@ export function ProductForm({
           />
         </label>
         <label>
+          Categoria
+          <input name="category" maxLength={80} defaultValue={product?.category || "Da cozinha da Jana"} required />
+        </label>
+        <label>
+          Unidade de venda
+          <select name="selling_unit" defaultValue={product?.selling_unit || "un"}><option value="un">Unidade</option><option value="kg">Quilo (kg)</option></select>
+        </label>
+        <label>
           Preço (R$)
           <input
             name="price"

@@ -40,7 +40,7 @@ export default async function OrderReview({
     order.status === "analysis"
       ? await db
           .from("products")
-          .select("id,name,description,price_cents,photo_path")
+          .select("id,name,description,price_cents,photo_path,category,selling_unit")
           .order("name")
       : { data: [], error: null };
   const { salvo } = await searchParams;
@@ -54,7 +54,7 @@ export default async function OrderReview({
         </p>
       )}
       <p className="order-status">{ORDER_STATUS[order.status]}</p>
-      <p>WhatsApp do cliente: {order.customer_phone}</p>
+      <p>Telefone do cliente: {order.customer_phone}</p>
       <p>
         Converse diretamente com o cliente para combinar os detalhes e comunicar
         a decisão.
@@ -67,7 +67,7 @@ export default async function OrderReview({
       <ul>
         {order.order_items.map((item) => (
           <li key={item.id}>
-            {item.quantity} × {item.product_name} ·{" "}
+            {item.quantity} {item.selling_unit === "kg" ? "kg de" : "×"} {item.product_name} ·{" "}
             {money(item.unit_price_cents * item.quantity)}
           </li>
         ))}

@@ -13,7 +13,7 @@ export default async function EditProduct({
   const { db } = await requireAdmin();
   const { data, error } = await db
     .from("products")
-    .select("id,name,description,price_cents,photo_path")
+    .select("id,name,description,price_cents,photo_path,category,selling_unit")
     .eq("id", (await params).id)
     .maybeSingle();
   if (error)

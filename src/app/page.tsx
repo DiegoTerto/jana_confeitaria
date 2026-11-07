@@ -15,8 +15,8 @@ export default async function Home() {
     })) : products.map((product) => ({
       ...product,
       photo: photoUrl(product.photo_path),
-      category: "Da cozinha da Jana",
-      unit: "un" as const,
+      category: product.category || "Da cozinha da Jana",
+      unit: product.selling_unit || "un",
     }))}
   />;
 }

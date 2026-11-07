@@ -6,11 +6,11 @@ Site de solicitações de encomendas para a Jana Confeitaria Artesanal.
 
 Aplicação Next.js com catálogo responsivo, painel administrativo, solicitação e acompanhamento de pedidos e cobrança PIX pelo Mercado Pago. Persistência, autenticação administrativa e fotos usam Supabase.
 
-A integração de acesso por WhatsApp está adiada por solicitação do responsável. O catálogo funciona publicamente; o envio e a consulta de pedidos exigem uma sessão com telefone confirmado. Até implementar o código de acesso, novos clientes não conseguem iniciar essa sessão pela interface. Não há login alternativo público nem código fictício de produção.
+Por decisão do responsável em 2026-11-06, clientes finalizam **sem criar conta**, informando um telefone de contato. O telefone não é validado por código e não serve para consultar pedidos de outra pessoa. O servidor salva a solicitação e usa uma identificação privada no navegador para o acompanhamento por até 30 dias. O painel da administradora continua protegido por login. WhatsApp/Twilio e provedor de e-mail não são necessários para receber os pedidos.
 
 ## Executar
 
-Requer Node.js 20.9 ou superior e pnpm.
+Requer Node.js 22.18 ou superior e pnpm (o ambiente desta sessão usa Node.js 24).
 
 ```sh
 pnpm install --frozen-lockfile
@@ -34,6 +34,12 @@ insert into public.admin_users (user_id) values ('UID-DA-ADMINISTRADORA');
 
 5. Acessar `/admin/login`. Configurar agenda e taxa e cadastrar os produtos.
 
+Para um projeto **novo e vazio**, `pnpm store:schema` prepara todas as migrações em `.scratch/configurar-loja/schema-completo.sql` para execução única no SQL Editor. Em um projeto existente, inspecione as migrações aplicadas e execute apenas as pendentes. Não repetir o arquivo completo em um banco já configurado.
+
+Após preencher `.env.local` e aplicar as migrações, `pnpm store:import` mostra a prévia do catálogo; `pnpm store:import --apply` cadastra os 48 bolos oficiais e suas fotos, com preço por unidade ou kg. Produtos com os IDs oficiais já existentes não são sobrescritos. Não importa produtos ilustrativos. `pnpm store:check` confere a prontidão sem criar pedidos nem exibir chaves.
+
+A seleção feita antes da configuração é transferida ao carrinho real somente quando os IDs correspondentes do catálogo oficial estão cadastrados. Itens não importados permanecem preservados na seleção local.
+
 O valor inicial da entrega é R$ 15,00. Segunda-feira começa fechada; os demais dias abrem das 08:00 às 18:00. O cliente informa apenas a data, com antecedência de dois dias de calendário no fuso de São Paulo.
 
 ## PIX
@@ -46,31 +52,34 @@ Consultar [a configuração de PIX](docs/payments.md) para as variáveis, a rota
 
 ```sh
 pnpm typecheck
+pnpm test:unit
 pnpm build
 pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
+Os testes unitários usam PostgreSQL em memória (PGlite), com as migrações reais e somente os esquemas de identidade/armazenamento do Supabase representados por fixtures. Conferem transação, idempotência, permissões, privacidade, dados inválidos e unidades históricas, sem contas externas ou cobranças. Isso não substitui a validação do serviço real.
+
 A suíte E2E usa a interface do cliente e do painel. Os cenários com persistência exigem um projeto Supabase **isolado**, com migrações aplicadas e `E2E_SUPABASE_ISOLATED=true`. As fixtures criam contas exclusivamente nesse projeto; nunca usar uma base produtiva. Sem essas variáveis, os cenários dependentes de Supabase são explicitamente ignorados.
 
-Os cenários de pagamento simulam a API externa do Mercado Pago. Os dados de cliente e as sessões são provisionados pelas fixtures, sem implementar o WhatsApp nem abrir um atalho de acesso em produção. A confirmação por código inválido ou expirado será coberta quando essa integração for implementada.
+Os cenários de pagamento simulam a API externa do Mercado Pago. Fixtures de identidades autenticadas legadas são mantidas para os cenários já existentes; clientes novos não precisam dessas contas para enviar pedidos.
 
 Para executar a jornada PIX com a instância isolada, definir também `E2E_MP_MOCK=true` no ambiente de testes. A suíte inicia e encerra o simulador local; as credenciais simuladas de pagamento são fornecidas pelo Playwright. Essa jornada não gera cobranças reais. Os testes públicos do webhook continuam executáveis sem Supabase.
 
 ## Fluxo do pedido
 
 1. O cliente consulta o catálogo, busca produtos e monta sua encomenda.
-2. Escolhe retirada ou entrega e informa uma data desejada com dois dias de antecedência.
+2. Informa um telefone com DDD, escolhe retirada ou entrega e uma data desejada com dois dias de antecedência.
 3. A administradora analisa a solicitação, negocia os detalhes e define o valor final.
 4. Após aprovar, gera um link PIX do Mercado Pago.
-5. O cliente com sessão autenticada acompanha seus pedidos; o pagamento é confirmado pelo Mercado Pago. O início dessa sessão por código de WhatsApp será implementado posteriormente.
+5. O cliente acompanha os pedidos pelo mesmo navegador; o pagamento é confirmado pelo Mercado Pago. Conhecer um telefone ou o número de um pedido não concede acesso ao histórico. Ao limpar os dados do navegador ou usar outro dispositivo, o acompanhamento deve ser combinado diretamente com a Jana.
 
 ## Tecnologias escolhidas
 
 - Next.js
 - Supabase
 - Mercado Pago Checkout Pro
-- WhatsApp Business API (integração adiada)
+- Identificação privada no navegador para pedidos sem conta
 
 ## Documentação
 

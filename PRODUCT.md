@@ -8,11 +8,11 @@ web
 
 ## Stack
 
-Delegated and confirmed: Next.js for the web app, Supabase for database, authentication and storage, Mercado Pago Checkout Pro for PIX payments, and WhatsApp Business API for one-time access codes.
+Next.js for the web app, Supabase for database, administrative authentication and storage, and Mercado Pago Checkout Pro for PIX payments. On 2026-11-06 the owner replaced customer OTP accounts with guest checkout using an entered contact phone.
 
 ## Users
 
-- **Clients:** people ordering made-to-order confectionery, usually on a phone. They need to browse products, request an order for a desired date, and later access payment safely without a password.
+- **Clients:** people ordering made-to-order confectionery, usually on a phone. They browse products and request an order by providing a contact phone, date and fulfilment details, without creating an account. Their browser privately identifies their submitted orders.
 - **Administrator:** the confectioner managing the catalogue, schedule, delivery fee, order review, negotiation, final price and PIX generation.
 
 ## Product Purpose
@@ -36,7 +36,8 @@ Orders can be collected or delivered. The administrator uses WhatsApp for negoti
 - Default service hours are 08:00–18:00 and are configurable by day; Monday starts unavailable.
 - Delivery is available to any address, with an administrator-configurable fee initially set to R$15.
 - The administrator may change any requested items, delivery details and final value while reviewing the order.
-- Clients sign in using a one-time WhatsApp code rather than a password.
+- Clients do not need an account or one-time code. The phone is self-reported contact information, not a verified identity or a credential for viewing orders.
+- Guest orders are accessible using an opaque, server-issued HttpOnly browser cookie; only its hash is stored with orders. Public database roles cannot read guest orders or execute the server-only creation RPC. Administrators retain authenticated access.
 - After approval, Mercado Pago provides a PIX checkout link; validated webhooks update the payment status automatically.
 - Rejections and negotiation messages are handled manually through WhatsApp.
 

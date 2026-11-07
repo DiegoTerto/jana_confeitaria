@@ -52,8 +52,8 @@ export function ReviewOrderForm({
       <div className="review-products">
         {products.map((product) => (
           <label key={product.id}>
-            Quantidade de {product.name}
-            <span>{money(product.price_cents)} por unidade</span>
+            {product.selling_unit === "kg" ? "Peso em kg de" : "Quantidade de"} {product.name}
+            <span>{money(product.price_cents)} por {product.selling_unit === "kg" ? "kg" : "unidade"}</span>
             <input
               type="number"
               min="0"
