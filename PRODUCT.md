@@ -44,11 +44,14 @@ Orders can be collected or delivered. The administrator uses WhatsApp for negoti
 
 - Brand name: Jana Confeitaria Artesanal.
 - Primary color: #B75234.
-- A logo and real cake photography will be provided later; the first build must use replaceable image placeholders and must not fabricate claims about the products.
+- Visual direction “Doce ateliê” (prototype A) was approved on 2026-11-06: cream, terracotta, serif headlines and real cake photography, with a clean layout.
+- Use the supplied 2026 menu photography. The current typographic signature and cake icon are site artwork, not a supplied official logo. Do not fabricate claims about the products.
 
 ## Evidence on Hand
 
-No logo or product photography has been supplied to the repository yet.
+The official 2026 menu PDF and its product photography were supplied by the user. The PDF is preserved at `public/cardapio-2026.pdf`; extracted WebP photographs are at `public/images/bolos/`. An official logo has not been supplied.
+
+When Supabase is not configured, the homepage presents the supplied menu for consultation without allowing those reference items to be ordered. When configured, managed products, prices and photographs remain authoritative for orders; an empty or failed live catalogue is not replaced with the reference menu.
 
 ## Product Principles
 

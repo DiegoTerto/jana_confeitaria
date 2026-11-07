@@ -1,8 +1,8 @@
 :root {
   --primary: #b75234;
-  --ink: #442e27;
-  --paper: #fffaf4;
-  --border: #e6d6c6;
+  --ink: #3d2a23;
+  --paper: #faf6ef;
+  --border: #e4d9cb;
 }
 * {
   box-sizing: border-box;

@@ -1,42 +1,22 @@
-import { ShoppingCatalog } from "@/components/shopping-catalog";
+import { StorefrontHome } from "@/components/storefront/home";
 import { loadProducts, photoUrl } from "@/lib/catalog";
+import { officialMenu } from "@/lib/official-menu";
+import { hasSupabase } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 export default async function Home() {
   const { products, error } = await loadProducts();
-  return (
-    <>
-      <div className="catalog-hero">
-        <p className="eyebrow">Feito à mão, para compartilhar</p>
-        <h1>Um carinho em forma de doce.</h1>
-        <p>
-          Bolos e docinhos artesanais para transformar encontros em boas
-          lembranças.
-        </p>
-      </div>
-      <aside className="payment-notice">
-        <strong>Você não paga ao enviar a solicitação.</strong>
-        <p>
-          A Jana analisa sua encomenda, combina os detalhes com você e só depois
-          confirma o valor e envia a cobrança PIX.
-        </p>
-      </aside>
-      <section className="catalog-section">
-        <p className="eyebrow">Da cozinha da Jana</p>
-        <h2>Nosso catálogo</h2>
-        {error ? (
-          <p role="status">{error}</p>
-        ) : (
-          <ShoppingCatalog
-            products={products}
-            photos={Object.fromEntries(
-              products.map((product) => [
-                product.id,
-                photoUrl(product.photo_path),
-              ]),
-            )}
-          />
-        )}
-      </section>
-    </>
-  );
+  const reference = !hasSupabase();
+  return <StorefrontHome
+    mode={reference ? "reference" : error ? "unavailable" : "live"}
+    error={reference ? null : error}
+    products={reference ? officialMenu.map((cake) => ({
+      ...cake,
+      photo: cake.image || null,
+    })) : products.map((product) => ({
+      ...product,
+      photo: photoUrl(product.photo_path),
+      category: "Da cozinha da Jana",
+      unit: "un" as const,
+    }))}
+  />;
 }

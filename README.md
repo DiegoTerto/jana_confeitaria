@@ -17,7 +17,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Abrir `http://127.0.0.1:3000`. Sem Supabase configurado, o site explica que o catálogo e a operação aguardam configuração.
+Abrir `http://127.0.0.1:3000`. Sem Supabase configurado, a home exibe os 48 sabores do cardápio oficial para consulta, com o aviso de que as encomendas pelo site estarão disponíveis em breve. Esses itens de referência não entram no carrinho. Com a loja conectada, a vitrine e a encomenda usam exclusivamente os produtos cadastrados no Supabase, incluindo seus preços e fotos atuais.
 
 Copiar `.env.example` para `.env.local` e preencher os valores localmente. Nunca publicar as chaves de serviço ou de pagamento.
 
@@ -85,4 +85,8 @@ Os tickets são arquivos Markdown locais, com dependências, critérios de aceit
 
 ## Identidade visual
 
-Marca: Jana Confeitaria Artesanal. Cor primária: `#B75234`. Logo e fotos reais serão adicionados posteriormente.
+Marca: Jana Confeitaria Artesanal. Cor primária: `#B75234`. A direção **Doce ateliê**, escolhida pelo usuário em 2026-11-06, combina creme, terracota, títulos serifados e fotografia de bolo em arco. A home padrão não depende de parâmetros ou do modo de desenvolvimento.
+
+As fotografias reais vêm do cardápio 2026 fornecido pela Jana e ficam em `public/images/bolos/`; o documento original fica em `public/cardapio-2026.pdf`. O lettering “Jana” e o ícone de bolo compõem a assinatura tipográfica do site; não representam um logotipo oficial recebido.
+
+As três propostas descartáveis estão preservadas na branch `codex/prototipo-confeitaria-2026`, commit `877de87`. A implementação mantém somente a direção escolhida. Ver [decisão e escopo](.scratch/site-doce-atelie/issues/01-adotar-versao-a.md).
