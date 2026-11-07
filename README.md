@@ -17,7 +17,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Abrir `http://127.0.0.1:3000`. Sem Supabase configurado, a home exibe os 48 sabores do cardápio oficial para consulta, com o aviso de que as encomendas pelo site estarão disponíveis em breve. Esses itens de referência não entram no carrinho. Com a loja conectada, a vitrine e a encomenda usam exclusivamente os produtos cadastrados no Supabase, incluindo seus preços e fotos atuais.
+Abrir `http://127.0.0.1:3000`. Sem Supabase configurado, a home exibe os 48 sabores do cardápio oficial e permite montar uma sacola local, preservada nesta aba do navegador. É possível consultar os detalhes, adicionar bolos, ajustar quantidades e rever a estimativa; o envio de pedidos permanece indisponível. Essa seleção usa uma chave de armazenamento separada do carrinho real. Com a loja conectada, a vitrine e a encomenda usam exclusivamente os produtos cadastrados no Supabase, incluindo seus preços e fotos atuais.
 
 Copiar `.env.example` para `.env.local` e preencher os valores localmente. Nunca publicar as chaves de serviço ou de pagamento.
 

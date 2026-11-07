@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 export const DRAFT_KEY = "jana-encomenda-v1";
+export const REFERENCE_DRAFT_KEY = "jana-selecao-cardapio-v1";
+export type DraftSource = "live" | "reference";
 export type Draft = {
   request_id: string;
   items: Record<string, number>;
@@ -8,7 +10,8 @@ export type Draft = {
   address: string;
   desired_date: string;
 };
-export function useDraft() {
+export function useDraft(source: DraftSource = "live") {
+  const storageKey = source === "reference" ? REFERENCE_DRAFT_KEY : DRAFT_KEY;
   const [draft, setDraft] = useState<Draft>({
     request_id: "",
     items: {},
@@ -16,11 +19,12 @@ export function useDraft() {
     address: "",
     desired_date: "",
   });
-  const [ready, setReady] = useState(false);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const ready = loadedKey === storageKey;
   useEffect(() => {
     let restored: Partial<Draft> = {};
     try {
-      restored = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "{}");
+      restored = JSON.parse(sessionStorage.getItem(storageKey) || "{}");
     } catch {
       /* An invalid browser draft is replaced. */
     }
@@ -28,7 +32,7 @@ export function useDraft() {
     if (restored?.items && typeof restored.items === "object")
       for (const [id, quantity] of Object.entries(restored.items))
         if (
-          /^[0-9a-f-]{36}$/i.test(id) &&
+          (source === "reference" ? /^official-[1-9]\d*$/.test(id) : /^[0-9a-f-]{36}$/i.test(id)) &&
           Number.isInteger(quantity) &&
           quantity > 0 &&
           quantity <= 999
@@ -49,16 +53,16 @@ export function useDraft() {
       desired_date:
         typeof restored?.desired_date === "string" ? restored.desired_date : "",
     });
-    setReady(true);
-  }, []);
+    setLoadedKey(storageKey);
+  }, [storageKey, source]);
   useEffect(() => {
     if (ready)
       try {
-        sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+        sessionStorage.setItem(storageKey, JSON.stringify(draft));
       } catch {
         /* Browsers can disable storage; the active page remains usable. */
       }
-  }, [draft, ready]);
+  }, [draft, ready, storageKey]);
   return { draft, setDraft, ready };
 }
 export function ClearSentDraft({ requestId }: { requestId: string }) {

@@ -35,10 +35,11 @@ function ProductPhoto({ product, eager = false }: { product: StorefrontItem; eag
   );
 }
 
-function ProductDetails({ product, mode, canAdd, onAdd, onClose }: {
+function ProductDetails({ product, mode, canAdd, quantity, onAdd, onClose }: {
   product: StorefrontItem;
   mode: StorefrontCatalogProps["mode"];
   canAdd: boolean;
+  quantity: number;
   onAdd: (product: StorefrontItem) => void;
   onClose: () => void;
 }) {
@@ -55,14 +56,17 @@ function ProductDetails({ product, mode, canAdd, onAdd, onClose }: {
     };
   }, []);
 
+  // close() during React's effect cleanup must not clear the selected product:
+  // Strict Mode immediately runs setup again, then delivers that queued close event.
   return (
-    <dialog ref={dialog} className={styles.dialog} aria-labelledby={titleId} onCancel={onClose} onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <dialog ref={dialog} className={styles.dialog} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <button className={styles.close} type="button" onClick={onClose} aria-label="Fechar detalhes">×</button>
       <div className={styles.detail}>
         <ProductPhoto product={product} eager />
         <div><p className={styles.eyebrow}>{product.category}</p><h2 id={titleId}>{product.name}</h2><p>{product.description}</p><strong>{money(product.price_cents)} <small>/ {product.unit}</small></strong>
-          {mode === "reference" ? <p className={styles.detailNote}>Valor do cardápio 2026{product.unit === "kg" ? ", por quilo" : ""}. Confirme disponibilidade e detalhes com a Jana. As encomendas pelo site estarão disponíveis em breve.</p> : <p className={styles.detailNote}>A Jana confirma disponibilidade, data e valor final antes do pagamento.</p>}
-          {mode === "live" && <button className={styles.button} type="button" disabled={!canAdd} onClick={() => onAdd(product)}>Adicionar à encomenda <Icon name="bag" /></button>}
+          {mode === "reference" ? <p className={styles.detailNote}>Valor do cardápio 2026{product.unit === "kg" ? ", por quilo" : ""}. Monte sua sacola e confira os valores. O envio de pedidos pelo site estará disponível em breve.</p> : <p className={styles.detailNote}>A Jana confirma disponibilidade, data e valor final antes do pagamento.</p>}
+          {mode !== "unavailable" && <button className={styles.button} type="button" disabled={!canAdd} onClick={() => onAdd(product)}>Adicionar à encomenda <Icon name="bag" /></button>}
+          {quantity > 0 && <div className={styles.detailBag}><p aria-live="polite">{quantity} {product.unit === "kg" ? "kg" : ""} na sua sacola</p><Link className={styles.textLink} href="/carrinho">Ver minha encomenda <Icon name="bag" /></Link></div>}
           <a className={styles.textLink} href="/cardapio-2026.pdf" target="_blank" rel="noreferrer">Consultar cardápio em PDF ↗</a>
         </div>
       </div>
@@ -71,7 +75,7 @@ function ProductDetails({ product, mode, canAdd, onAdd, onClose }: {
 }
 
 export function StorefrontCatalog({ products, mode, error }: StorefrontCatalogProps) {
-  const { draft, setDraft, ready } = useDraft();
+  const { draft, setDraft, ready } = useDraft(mode === "reference" ? "reference" : "live");
   const [category, setCategory] = useState("Todos");
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState(false);
@@ -92,7 +96,7 @@ export function StorefrontCatalog({ products, mode, error }: StorefrontCatalogPr
   }, [announcement]);
 
   function canAdd(product: StorefrontItem) {
-    return mode === "live" && ready && (draft.items[product.id] || 0) < 999;
+    return mode !== "unavailable" && ready && (draft.items[product.id] || 0) < 999;
   }
 
   function add(product: StorefrontItem) {
@@ -115,7 +119,7 @@ export function StorefrontCatalog({ products, mode, error }: StorefrontCatalogPr
   return (
     <section id="cardapio" className={styles.catalog} aria-labelledby="catalog-title">
       <div className={styles.sectionTitle}><div><p className={styles.eyebrow}>ESCOLHA SEU PRÓXIMO MOMENTO DOCE</p><h2 id="catalog-title">É de dar <em>água na boca.</em></h2></div><a href="/cardapio-2026.pdf" target="_blank" rel="noreferrer">Cardápio completo em PDF ↗</a></div>
-      {mode === "reference" && <p className={styles.referenceNote}>Conheça os sabores do nosso cardápio 2026. As encomendas pelo site estarão disponíveis em breve.</p>}
+      {mode === "reference" && <p className={styles.referenceNote}>Escolha os sabores do cardápio 2026 e monte sua sacola. O envio de pedidos pelo site estará disponível em breve.</p>}
       {products.length > 0 && <div className={styles.filterline}>
         <div className={styles.categories} role="group" aria-label="Categorias do cardápio">{categories.map((name) => <button key={name} type="button" onClick={() => { setCategory(name); setExpanded(true); }} aria-pressed={category === name}>{name}</button>)}</div>
         <div className={styles.searchGroup}><label className={styles.search}><Icon name="search" /><input type="search" aria-label="Buscar no catálogo" placeholder="Qual o seu sabor?" value={query} onChange={(event) => setQuery(event.target.value)} /></label>{query && <button className={styles.clearSearch} type="button" onClick={clearSearch}>Limpar busca</button>}</div>
@@ -124,14 +128,14 @@ export function StorefrontCatalog({ products, mode, error }: StorefrontCatalogPr
       <div className={styles.grid}>{visible.map((product) => <article key={product.id} className={styles.product}>
         <button className={styles.productImage} type="button" onClick={() => setSelected(product)} aria-label={`Ver detalhes de ${product.name}`}><ProductPhoto product={product} /><span>{product.category}</span><i aria-hidden="true">↗</i></button>
         <div className={styles.productMeta}><h3><button type="button" onClick={() => setSelected(product)}>{product.name}</button></h3><p>{product.description}</p><div><strong>{money(product.price_cents)}<small> / {product.unit}</small></strong>
-          {mode === "live" ? <button className={styles.add} type="button" aria-label="Adicionar à encomenda" title={`Adicionar ${product.name} à encomenda`} disabled={!canAdd(product)} onClick={() => add(product)}>+</button> : <button className={styles.detailLink} type="button" onClick={() => setSelected(product)} aria-label={`Conhecer ${product.name}`}>Conhecer ↗</button>}
+          {mode !== "unavailable" && <button className={styles.add} type="button" aria-label="Adicionar à encomenda" title={`Adicionar ${product.name} à encomenda`} disabled={!canAdd(product)} onClick={() => add(product)}>+</button>}
         </div></div>
       </article>)}</div>
       {filtered.length === 0 && products.length > 0 && <div className={styles.empty}><Icon name="search" /><h3>Nenhum sabor por aqui.</h3><p>Tente outro nome ou escolha uma categoria.</p><button className={styles.button} type="button" onClick={clearSearch}>Ver todos os sabores</button></div>}
       {isSelection && <button className={`${styles.outline} ${styles.seeAll}`} type="button" onClick={() => setExpanded(true)}>Explorar os {products.length} sabores <Icon name="arrow" /></button>}
-      {mode === "live" && <div className={styles.cartSummary}><p>{ready ? count : 0} item(ns) na sua encomenda</p><Link className={styles.button} href="/carrinho">Ver minha encomenda <Icon name="bag" /></Link></div>}
+      {mode !== "unavailable" && <div className={styles.cartSummary}><p>{ready ? count : 0} item(ns) na sua encomenda</p><Link className={styles.button} href="/carrinho">Ver minha encomenda <Icon name="bag" /></Link></div>}
       <div className={`${styles.toast} ${announcement ? styles.toastVisible : ""}`} aria-live="polite" aria-atomic="true">{announcement && `✓ ${announcement}`}</div>
-      {selected && <ProductDetails product={selected} mode={mode} canAdd={canAdd(selected)} onAdd={add} onClose={() => setSelected(null)} />}
+      {selected && <ProductDetails product={selected} mode={mode} canAdd={canAdd(selected)} quantity={draft.items[selected.id] || 0} onAdd={add} onClose={() => setSelected(null)} />}
     </section>
   );
 }

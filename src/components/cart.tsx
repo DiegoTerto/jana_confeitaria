@@ -5,20 +5,22 @@ import type { Product } from "@/lib/catalog";
 import type { Operation } from "@/lib/store-operation";
 import { availableDate, money } from "@/lib/operation";
 import { displayDate } from "@/lib/orders";
-import { useDraft } from "./cart-draft";
+import { useDraft, type DraftSource } from "./cart-draft";
 import { submitOrder } from "@/app/carrinho/actions";
 export function Cart({
   products,
   operation,
   today,
   authenticated,
+  source = "live",
 }: {
-  products: Product[];
+  products: (Product & { unit?: "un" | "kg" })[];
   operation: Operation | null;
   today: string;
   authenticated: boolean;
+  source?: DraftSource;
 }) {
-  const { draft, setDraft, ready } = useDraft();
+  const { draft, setDraft, ready } = useDraft(source);
   const [review, setReview] = useState(false);
   const [validation, setValidation] = useState("");
   const [horizon, setHorizon] = useState(90);
@@ -45,6 +47,7 @@ export function Cart({
         dates.push(formatted);
     }
   function revise() {
+    if (source === "reference") return;
     if (
       !operation ||
       missing ||
@@ -82,7 +85,9 @@ export function Cart({
         Você não paga ao enviar. A Jana analisa os detalhes e confirma o valor
         final antes da cobrança PIX.
       </p>
-      {!operation && (
+      {source === "reference" ? (
+        <p className="notice">Sua sacola está salva nesta aba. Você pode ajustar os bolos e as quantidades. O envio de pedidos pelo site estará disponível em breve.</p>
+      ) : !operation && (
         <p role="alert">
           A operação da loja aguarda configuração. Você pode preservar sua
           encomenda e voltar depois.
@@ -96,14 +101,14 @@ export function Cart({
           <li key={item.id}>
             <div>
               <strong>{item.product?.name || "Produto indisponível"}</strong>
-              <p>{money(item.product?.price_cents || 0)} por unidade</p>
+              <p>{money(item.product?.price_cents || 0)} por {item.product?.unit === "kg" ? "kg" : "unidade"}</p>
             </div>
             {review ? (
               <p>Quantidade: {item.quantity}</p>
             ) : (
               <>
                 <label>
-                  Quantidade de {item.product?.name || "produto indisponível"}
+                  {item.product?.unit === "kg" ? "Peso em kg de" : "Quantidade de"} {item.product?.name || "produto indisponível"}
                   <input
                     type="number"
                     min="1"
@@ -141,7 +146,9 @@ export function Cart({
           </li>
         ))}
       </ul>
-      {review ? (
+      {source === "reference" ? (
+        <p>Valores do cardápio 2026. Para os bolos por kg, ajuste o peso em quilos inteiros; o peso e o valor final serão confirmados com a Jana.</p>
+      ) : review ? (
         <>
           <p>
             Modalidade:{" "}
@@ -230,10 +237,12 @@ export function Cart({
       )}
       <div className="order-totals">
         <p>Itens: {money(subtotal)}</p>
-        <p>Taxa de entrega: {money(fee)}</p>
+        {source !== "reference" && <p>Taxa de entrega: {money(fee)}</p>}
         <strong>Total estimado: {money(subtotal + fee)}</strong>
       </div>
-      {review ? (
+      {source === "reference" ? (
+        <p>Você ainda não enviou um pedido. Confirme disponibilidade e detalhes com a Jana.</p>
+      ) : review ? (
         <>
           <button
             type="button"

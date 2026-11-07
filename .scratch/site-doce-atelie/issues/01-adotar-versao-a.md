@@ -54,3 +54,5 @@ Configuração da loja, acesso dos clientes e PIX continuam dependendo das integ
 ## Comments
 
 2026-11-06: usuário validou a direção A. Implementação concluída localmente; nenhuma publicação realizada.
+
+2026-11-06: comportamento da sacola revisto após o relato do usuário. A seleção local do cardápio agora pode ser adicionada e revista, com o envio ainda indisponível. A correção do diálogo em desenvolvimento e a regressão estão registradas em `02-detalhes-e-sacola.md`; esta nota substitui o bloqueio anterior de adicionar no modo de referência.

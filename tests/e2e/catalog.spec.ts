@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("home adotada mostra o cardápio oficial para consulta sem permitir encomendas sem configuração", async ({
+test("home mostra o cardápio e permite montar a sacola local sem enviar pedidos sem configuração", async ({
   page,
 }) => {
   test.skip(
@@ -13,18 +13,18 @@ test("home adotada mostra o cardápio oficial para consulta sem permitir encomen
     page.getByRole("heading", { name: "A vida pede um pouco mais de doçura." }),
   ).toBeVisible();
   await expect(
-    page.getByText("Conheça os sabores do nosso cardápio 2026. As encomendas pelo site estarão disponíveis em breve."),
+    page.getByText("Escolha os sabores do cardápio 2026 e monte sua sacola. O envio de pedidos pelo site estará disponível em breve."),
   ).toBeVisible();
   await expect(
     page.getByText("Você não paga ao enviar a solicitação."),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Explorar os 48 sabores" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Adicionar à encomenda", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Adicionar à encomenda", exact: true })).toHaveCount(4);
   await expect(page.getByRole("button", { name: "Próxima proposta" })).toHaveCount(0);
   await page.getByRole("button", { name: "Ver detalhes de Merengue", exact: true }).click();
   const details = page.getByRole("dialog", { name: "Merengue", exact: true });
   await expect(details).toContainText(/R\$\s*89,00/);
-  await expect(details.getByRole("button", { name: "Adicionar à encomenda" })).toHaveCount(0);
+  await expect(details.getByRole("button", { name: "Adicionar à encomenda" })).toBeEnabled();
   await page.keyboard.press("Escape");
   await expect(details).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Ver detalhes de Merengue", exact: true })).toBeFocused();

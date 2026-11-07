@@ -51,7 +51,7 @@ Orders can be collected or delivered. The administrator uses WhatsApp for negoti
 
 The official 2026 menu PDF and its product photography were supplied by the user. The PDF is preserved at `public/cardapio-2026.pdf`; extracted WebP photographs are at `public/images/bolos/`. An official logo has not been supplied.
 
-When Supabase is not configured, the homepage presents the supplied menu for consultation without allowing those reference items to be ordered. When configured, managed products, prices and photographs remain authoritative for orders; an empty or failed live catalogue is not replaced with the reference menu.
+When Supabase is not configured, the homepage presents the supplied menu and allows a local bag that is preserved in this browser tab. Reference items can be added, reviewed and removed but cannot be submitted as real orders. The reference bag uses separate browser storage from live orders. When configured, managed products, prices and photographs remain authoritative for orders; an empty or failed live catalogue is not replaced with the reference menu.
 
 ## Product Principles
 
