@@ -2,14 +2,13 @@
 
 ## Glossário
 
-- **Pedido:** conjunto de produtos selecionados pelo cliente, com modalidade de recebimento, valor dos itens e status de pagamento.
-- **Retirada:** modalidade em que o cliente busca o pedido no local definido pela confeiteira; não adiciona taxa de entrega.
-- **Entrega:** modalidade em que o pedido é enviado ao endereço informado pelo cliente; adiciona uma taxa de entrega ao total.
-- **Taxa de entrega:** valor adicional configurado pela administradora da loja. O valor inicial é **R$ 15,00**.
-- **Administradora:** pessoa que gerencia catálogo, pedidos e configurações da loja, incluindo a taxa de entrega.
+- **Cardápio:** conjunto de seções e produtos apresentados no site. A edição atual é o Cardápio de Natal 2026.
+- **Encomenda:** pedido combinado entre o cliente e a Jana pelo WhatsApp. O site não registra encomendas.
+- **Sinal:** 50% do valor, pago por Pix ou cartão para confirmar a encomenda.
+- **Retirada:** o cliente busca o pedido na Rua Honorato Vichi, 174 (no Natal: 24/12 até 12h).
+- **Entrega:** envio via Uber ou motoboy, com valor sob consulta.
 
 ## Decisões registradas
 
-- A loja atenderá pedidos por retirada e por entrega.
-- Ao escolher entrega, o cliente deverá informar um endereço.
-- A taxa de entrega será aplicada somente à modalidade de entrega e deverá ser configurável pela administradora.
+- 2026-12-12: o site passa a ser apenas de apresentação. Carrinho, solicitação, gerador Pix, login e painel foram descartados (ver `docs/adr/0002-site-de-apresentacao.md`).
+- Os textos e preços seguem o PDF da confeiteira. Nada de produto, foto ou informação inventada.

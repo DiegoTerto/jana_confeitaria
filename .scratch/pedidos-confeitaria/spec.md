@@ -1,5 +1,7 @@
 # Especificação: Pedidos da Jana Confeitaria Artesanal
 
+> Escopo de produto substituído em 2026-10-18 pela [especificação de WhatsApp e Pix simples](../pedido-whatsapp-pix-simples/spec.md), confirmada pelo responsável e implementada. Este documento preserva o histórico da implementação anterior e sua validação.
+
 **Status:** ready-for-human
 
 **Resolution:** resolved

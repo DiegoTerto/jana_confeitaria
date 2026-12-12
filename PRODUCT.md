@@ -1,62 +1,34 @@
 # Product
 
-<!-- impeccable:product-schema 1 -->
-
 ## Platform
 
-web
+Web responsiva, com foco no celular.
 
 ## Stack
 
-Delegated and confirmed: Next.js for the web app, Supabase for database, authentication and storage, Mercado Pago Checkout Pro for PIX payments, and WhatsApp Business API for one-time access codes.
+Next.js e React, página estática. Cardápio em `src/lib/menu.ts`, fotos em `public/cardapio/`. Sem banco de dados, login ou integrações.
 
 ## Users
 
-- **Clients:** people ordering made-to-order confectionery, usually on a phone. They need to browse products, request an order for a desired date, and later access payment safely without a password.
-- **Administrator:** the confectioner managing the catalogue, schedule, delivery fee, order review, negotiation, final price and PIX generation.
+- **Cliente:** conhece os produtos, vê os preços e chama a Jana no WhatsApp para encomendar.
+- **Confeiteira:** recebe e organiza as encomendas pelo WhatsApp.
+- **Desenvolvedor:** mantém cardápio, preços, fotos e contatos no código.
 
 ## Product Purpose
 
-Jana Confeitaria Artesanal lets clients request made-to-order cakes and lets the administrator assess, adjust and approve each request before collecting payment by PIX.
-
-## Positioning
-
-It combines a self-service catalogue with a human approval step: pricing, delivery and fulfilment are confirmed by the confectioner before a payment link exists.
-
-## Operating Context
-
-Orders can be collected or delivered. The administrator uses WhatsApp for negotiation and customer communication; the website is the source of truth for the request, final value and payment state.
+Apresentar os produtos da Jana de forma profissional e levar o cliente à conversa no WhatsApp.
 
 ## Capabilities and Constraints
 
-- Products have a name, description, photo and administrator-managed price.
-- A request can include several products and quantities.
-- Clients select a desired date only; the administrator coordinates the time.
-- Orders require at least two days' notice.
-- Default service hours are 08:00–18:00 and are configurable by day; Monday starts unavailable.
-- Delivery is available to any address, with an administrator-configurable fee initially set to R$15.
-- The administrator may change any requested items, delivery details and final value while reviewing the order.
-- Clients sign in using a one-time WhatsApp code rather than a password.
-- After approval, Mercado Pago provides a PIX checkout link; validated webhooks update the payment status automatically.
-- Rejections and negotiation messages are handled manually through WhatsApp.
+- Cardápio por seções (mini chocotones, chocotones grandes, sobremesas, bolos e presentes), com foto, descrição, peso/quantidade e preços (unitário e a partir de 10, quando houver).
+- Link "Encomendar" por produto abre o WhatsApp com o nome do produto preenchido.
+- Informações de Natal: encomendas até 18/12, sinal de 50% (Pix ou cartão), retirada em 24/12 até 12h, entrega via Uber/motoboy sob consulta.
+- Sem carrinho, pedido, pagamento, login ou painel.
 
 ## Brand Commitments
 
-- Brand name: Jana Confeitaria Artesanal.
-- Primary color: #B75234.
-- A logo and real cake photography will be provided later; the first build must use replaceable image placeholders and must not fabricate claims about the products.
-
-## Evidence on Hand
-
-No logo or product photography has been supplied to the repository yet.
-
-## Product Principles
-
-1. Make ordering a made-to-order product feel clear, not instant or impersonal.
-2. Keep the customer journey short on mobile and preserve a human conversation where judgment is needed.
-3. Make every stage of a request and payment unambiguous.
-4. Give the administrator control without requiring technical operations.
+Jana · Bolos caseiros & confeitaria. Paleta de Natal: creme, vinho `#7E1C22`, dourado `#B48A3F`, verde-pinho `#1C3127`. Tipografia Fraunces (títulos) e Manrope (texto). Só fotos e textos reais do cardápio; nada inventado.
 
 ## Accessibility & Inclusion
 
-The mobile-first web experience must offer readable text, clear form errors, keyboard access and sufficient color contrast.
+Layout responsivo, textos alternativos nas fotos, navegação por teclado com foco visível, link para pular ao cardápio e respeito a `prefers-reduced-motion`.

@@ -1,25 +1,23 @@
-# PIX e confirmação Mercado Pago
+# Pix simples
 
-Aplicar a migration `20261003050000_payments.sql` depois das anteriores. Preencher somente no servidor:
+A confeiteira acessa `/pix` diretamente após combinar o pedido no WhatsApp. A página é pública e não aparece na navegação do catálogo. Ela informa o valor; o app produz um QR Code estático e seu Pix Copia e Cola, sem chamar banco ou intermediador.
 
-- `APP_URL`: origem HTTPS publicada da loja; as três URLs de retorno levam a `/meus-pedidos`.
-- `MERCADO_PAGO_ACCESS_TOKEN`: access token da conta vendedora com PIX habilitado.
-- `MERCADO_PAGO_SELLER_ID`: identificador dessa mesma conta, usado para conferir a resposta da API.
-- `MERCADO_PAGO_WEBHOOK_SECRET`: segredo de assinatura criado no painel Webhooks do Mercado Pago.
-- `SUPABASE_SERVICE_ROLE_KEY`: chave do servidor que permite persistir a referência e registrar a confirmação.
+O destinatário vem exclusivamente da configuração local `data/store.json` (`pix.key`, `pix.name`, `pix.city`). Não há campo para o visitante mudar a chave. Dados vazios desativam a geração; configuração parcialmente preenchida ou inválida exige correção pelo desenvolvedor. Validar uma chave aqui significa verificar seu formato, não consultar seu cadastro ou titularidade no banco.
 
-Configurar o tópico **Order (Mercado Pago)** / `orders_v2` no painel, apontando para `https://SEU_DOMINIO/api/mercado-pago/webhook`. A notificação deve incluir `data.id` na query e os headers `x-signature` e `x-request-id`. O backend valida HMAC-SHA256 antes de consultar Supabase ou Mercado Pago. [Notificações oficiais](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-orders/notifications).
+O código usa BR Code, moeda BRL (`986`), valor com duas casas decimais, chave Pix e `txid` não informado (`***`); inclui CRC16/CCITT-FALSE. Nome e cidade são normalizados para o conjunto de caracteres suportado. A chave cadastrada deve ser conferida pelo responsável antes do uso real.
 
-A administradora aprova o pedido e clica em **Gerar PIX**. A cobrança usa o valor final, com um único item agregado ao acordo. A API de Orders do Checkout Pro exclui todos os IDs encontrados diferentes de PIX e todos os tipos diferentes de transferência bancária, incluindo dinheiro em conta. O comprador vê apenas o link validado para HTTPS no domínio brasileiro oficial. [Criação de order](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-orders/create-order), [exclusão de meios](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-orders/additional-settings/exclude-payment-methods).
+O QR é gerado no navegador, em PNG com margem de quatro módulos e correção de erros M. O código e a imagem ficam apenas no estado da página. Alterar o valor remove o resultado anterior; recarregar remove a cobrança da tela. Códigos já compartilhados não são cancelados por essas ações.
 
-A reserva mantém uma chave de idempotência e o payload inicial. Uma falha de conexão ou de persistência pode ser repetida por **Gerar PIX** para recuperar a mesma cobrança. Aprovação, geração e confirmação são operações distintas. O retorno do navegador, inclusive com `status=approved`, não muda o estado do pedido.
+A confeiteira copia o código ou baixa a imagem e compartilha manualmente no WhatsApp. O recebimento deve ser conferido no banco. Não há histórico, prazo de expiração automático, garantia de uso único ou confirmação de pagamento pelo app.
 
-Uma notificação autenticada consulta `/v1/orders/{id}`. O pedido muda para pago somente com order e transação PIX `processed/accredited`, valor total e pago exatos em centavos, moeda BRL, vendedor esperado e referências correspondentes. Atualizações pendentes não bloqueiam notificações posteriores; confirmações repetidas não repetem a transição nem alteram sua data. [Status da order](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-orders/payment-management/status/order-status).
+## Verificação
 
-## Testes sem cobrança real
+`pnpm test` verifica checksum contra o exemplo oficial e limites de valores. `pnpm test:e2e` verifica o destinatário e o valor no BR Code, copia o código e decodifica o PNG baixado usando `jsqr`, uma biblioteca independente da geração. A suíte também verifica que configuração ausente não gera um código fictício. Isso não equivale a validação de recebimento em uma conta real.
 
-A suíte pode iniciar um simulador externo local com `E2E_MP_MOCK=true` e `E2E_SUPABASE_ISOLATED=true`, além das credenciais de uma instância Supabase isolada com migrations aplicadas. `E2E_PORT` controla a porta da aplicação e `E2E_MP_PORT` a do simulador; elas devem ser diferentes. Rodar `pnpm test:e2e`. O simulador fornece os meios disponíveis, cria Orders idempotentes e permite ao teste simular estados de pagamento; nenhum pagamento real é gerado.
+## Referência
 
-O override `E2E_MERCADO_PAGO_API_URL` só funciona em desenvolvimento, com a flag de instância isolada e origem HTTP de loopback. Produção usa a API oficial. Não há endpoint de autenticação de teste na aplicação: a infraestrutura cria sessões Supabase reais de clientes e administradora.
+[Manual de Padrões para Iniciação do Pix, Banco Central](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf), seções de QR Code estático e exemplo de CRC. A geração da imagem usa [node-qrcode](https://github.com/soldair/node-qrcode).
 
-Sem essas credenciais, os cenários de persistência e jornada PIX ficam explicitamente ignorados. Os testes públicos de assinatura inválida e referência divergente continuam executáveis sem serviços. Nesta implementação, a API real do Mercado Pago e a jornada Supabase não foram executadas.
+## Integração anterior
+
+O Mercado Pago e sua rota de webhook foram removidos do app ativo conforme o [ADR-0001](adr/0001-pedidos-no-whatsapp-e-pix-local.md). As notas históricas em `integration-notes.md`, migrações SQL e especificação antiga não descrevem o fluxo atual. Nenhum recurso externo foi apagado; se houver webhook configurado em um ambiente anterior, sua desativação é uma tarefa da operação desse ambiente.

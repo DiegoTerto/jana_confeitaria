@@ -1,28 +1,40 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import type { Metadata, Viewport } from "next";
+import { Fraunces, Manrope } from "next/font/google";
 import "./globals.css";
+
+const display = Fraunces({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz", "SOFT"],
+  variable: "--font-display",
+});
+
+const sans = Manrope({
+  subsets: ["latin"],
+  variable: "--font-sans",
+});
+
 export const metadata: Metadata = {
-  title: "Jana Confeitaria Artesanal",
-  description: "Encomendas feitas com carinho.",
+  title: "Jana · Cardápio de Natal 2026",
+  description:
+    "Chocotones, sobremesas e presentes de Natal feitos à mão pela Jana. Encomendas pelo WhatsApp até 18 de dezembro.",
+  openGraph: {
+    title: "Jana · Cardápio de Natal 2026",
+    description:
+      "Chocotones, sobremesas e presentes de Natal feitos à mão. Encomendas até 18/12.",
+    locale: "pt_BR",
+    type: "website",
+  },
 };
+
+export const viewport: Viewport = {
+  themeColor: "#faf4ea",
+};
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
-      <body>
-        <header>
-          <Link href="/" className="brand">
-            Jana <small>Confeitaria Artesanal</small>
-          </Link>
-          <nav>
-            <Link href="/">Catálogo</Link>
-            <Link href="/carrinho">Minha encomenda</Link>
-            <Link href="/meus-pedidos">Meus pedidos</Link>
-            <Link href="/admin/configuracoes">Painel</Link>
-          </nav>
-        </header>
-        <main>{children}</main>
-        <footer>Jana Confeitaria Artesanal · Feito com carinho</footer>
-      </body>
+    <html lang="pt-BR" className={`${display.variable} ${sans.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

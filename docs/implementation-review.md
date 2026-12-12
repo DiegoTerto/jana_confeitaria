@@ -1,5 +1,7 @@
 # Revisão da implementação de pedidos
 
+> Registro histórico da versão anterior. Não descreve a simplificação de WhatsApp e Pix local aprovada em 2026-10-18.
+
 Base: `bf887676a1c17ea401ee5583ec27969e8c1ef060`. Revisão inicial do commit integrado `4820069`, usando `git diff bf887676...HEAD`. Os números de linha abaixo correspondem a esse commit, antes da formatação final.
 
 Escopo: especificação e tickets de `.scratch/pedidos-confeitaria/`, com WhatsApp adiado pelo responsável e configuração/testes preparados sem credenciais dos serviços. Dois revisores independentes examinaram Standards e Spec. Nenhum serviço real foi acessado na revisão.

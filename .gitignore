@@ -20,3 +20,4 @@ Thumbs.db
 .scratch/worktrees/
 test-results/
 playwright-report/
+tests/.runtime/

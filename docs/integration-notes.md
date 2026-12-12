@@ -1,5 +1,7 @@
 # Integrações e limites desta entrega
 
+> Histórico da versão anterior. O fluxo atual usa WhatsApp por link e Pix local, sem estas integrações. Consulte [README](../README.md) e [Pix simples](payments.md).
+
 ## WhatsApp adiado
 
 Por solicitação da pessoa responsável pelo projeto, esta entrega não envia nem valida códigos de acesso pelo WhatsApp Business. Também não envia mensagens de negociação, aprovação, recusa ou cobrança.
